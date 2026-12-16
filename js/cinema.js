@@ -133,6 +133,9 @@
   let scrollV = 0;
   let running = true;
 
+  /* État partagé avec la scène 3D (cinema3d.js) */
+  const cine = window.__cinCine = window.__cinCine || { px: 0, p: 0, mx: 0, my: 0, ang: 0, op: 1 };
+
   const io = new IntersectionObserver((entries) => {
     running = entries[0].isIntersecting;
   }, { rootMargin: '100px' });
@@ -160,6 +163,7 @@
       const cy = seg(px, [[0, 6], [20, 0], [40, -2], [60, 0], [80, 4], [100, 10]]);
       const rot = seg(px, [[0, 0], [60, -3], [80, 2], [100, 0]]);
       const cakeO = seg(px, [[0, 0], [12, 1], [92, 1], [100, 0.9]]);
+      cine.px = px; cine.p = pS; cine.mx = smx; cine.my = smy; cine.op = cakeO;
       wrap.style.opacity = cakeO.toFixed(3);
       wrap.style.transform =
         'translate(calc(-50% + ' + (cx + smx * 20).toFixed(2) + 'vw), calc(-50% + ' + (cy + smy * -10).toFixed(2) + 'svh))' +
@@ -185,6 +189,7 @@
 
       /* Projecteur doré : tourne autour du gâteau */
       const ang = pS * Math.PI * 2.2 + t * 0.00005;
+      cine.ang = ang;
       const lx = 50 + Math.cos(ang) * 26 + smx * 5;
       const ly = 38 + Math.sin(ang) * 14 + smy * 4;
       light.style.setProperty('--lx', lx.toFixed(2) + '%');

@@ -256,3 +256,22 @@
   .cin-detail { right: 4vw; top: 12svh; width: 34vmin; }
   .cin-ctas { flex-direction: column; align-items: center; bottom: 10svh; }
 }
+
+/* Héros 3D : le GLB remplace la photo, style détouré flottant */
+.cin-cake.cin-3d {
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  background: transparent;
+}
+.cin-cake.cin-3d img { opacity: 0; }
+.cin-cake.cin-3d::after { display: none; }
+.cin-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 2;
+  display: block;
+  touch-action: pan-y;
+}
