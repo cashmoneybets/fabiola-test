@@ -20,45 +20,28 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=9">
-  <link rel="stylesheet" href="css/venom.css?v=1">
-  <link rel="stylesheet" href="css/cinema.css?v=1">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/cinema.css?v=2">
   <script>
   history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   window.scrollTo(0, 0);
   </script>
+</head>
 <body>
 
-  <header class="vn-nav">
-    <div class="vn-nav-in">
-      <a href="#accueil" class="vn-logo">Fabiola<i>.</i></a>
-      <nav class="vn-links" aria-label="Navigation principale">
-        <a class="vn-nl" href="#featured" data-i18n="nav.featured">Créations</a>
-        <a class="vn-nl" href="#menu" data-i18n="nav.menu">Menu</a>
-        <a class="vn-nl" href="#avis" data-i18n="nav.reviews">Avis</a>
-        <a class="vn-nl" href="#configurateur" data-i18n="nav.order">Commander</a>
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button class="lang-btn" data-lang="fr" type="button">FR</button>
-          <button class="lang-btn" data-lang="en" type="button">EN</button>
-          <button class="lang-btn" data-lang="de" type="button">DE</button>
-          <button class="lang-btn" data-lang="lb" type="button">LUX</button>
-        </div>
-      </nav>
-      <button class="vn-burger" aria-label="Menu" type="button">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </header>
-  <div class="vn-overlay">
-    <a href="#featured" data-i18n="nav.featured">Créations</a>
-    <a href="#menu" data-i18n="nav.menu">Menu</a>
-    <a href="#avis" data-i18n="nav.reviews">Avis</a>
-    <a href="#configurateur" data-i18n="nav.order">Commander</a>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button class="lang-btn" data-lang="fr" type="button">FR</button>
+    <button class="lang-btn" data-lang="en" type="button">EN</button>
+    <button class="lang-btn" data-lang="de" type="button">DE</button>
+    <button class="lang-btn" data-lang="lb" type="button">LUX</button>
   </div>
 
-  <section class="cinema" id="accueil" aria-label="Fabiola Cakes — gâteaux sur mesure à Luxembourg">
+  <section class="cinema" id="accueil"
+           data-img-cake="images/gallery/photo-04.jpg"
+           data-img-detail="images/gallery/photo-13.jpg"
+           aria-label="Fabiola Cakes — gâteaux sur mesure à Luxembourg">
     <div class="cinema-sticky">
       <div class="cin-bg" aria-hidden="true"></div>
       <div class="cin-veil" aria-hidden="true"></div>
@@ -67,148 +50,59 @@
       <canvas class="cin-stars" aria-hidden="true"></canvas>
       <h1 class="cin-title"><span>FABIOLA</span><span>Cakes</span></h1>
       <div class="cin-cake-wrap">
-        <div class="cin-cake"><img src="images/gallery/photo-04.jpg" alt="Layer cake signature Fabiola Cakes" fetchpriority="high"></div>
+        <div class="cin-cake"><img id="cin-img-cake" src="images/gallery/photo-04.jpg" alt="Layer cake signature Fabiola Cakes" fetchpriority="high"></div>
         <div class="cin-shadow" aria-hidden="true"></div>
       </div>
-      <div class="cin-detail" aria-hidden="true"><img src="images/gallery/photo-13.jpg" alt="" loading="lazy"></div>
-      <p class="cin-phrase" data-i18n="cinema.phrase">L'art du gâteau sur mesure</p>
+      <div class="cin-detail" aria-hidden="true"><img id="cin-img-detail" src="images/gallery/photo-13.jpg" alt="" loading="lazy"></div>
+      <p class="cin-phrase" data-i18n="cinema.phrase">L’art du gâteau sur mesure</p>
       <div class="cin-ctas">
-        <a href="#configurateur" class="vn-btn vn-btn-primary" data-i18n="hero.cta1">Composer mon gâteau <span aria-hidden="true">→</span></a>
-        <a href="galerie.html" class="vn-btn vn-btn-ghost" data-i18n="hero.cta2">Voir les créations</a>
+        <a href="#configurateur" class="cin-btn cin-btn-primary" data-i18n="hero.cta1">Composer mon gâteau <span aria-hidden="true">→</span></a>
+        <a href="galerie.html" class="cin-btn cin-btn-ghost" data-i18n="hero.cta2">Voir les créations</a>
       </div>
-      <p class="cin-scroll" data-i18n="an.scroll">Fais défiler ↓</p>
-    </div>
-  </section>
-
-  <section class="vn-featured" id="featured" data-scope="featured">
-    <div class="vn-wrap">
-      <div class="vn-feat-head" data-a='{"o":[[0,0],[0.15,1],[0.85,1],[1,0]]}'>
-        <div>
-          <p class="vn-kicker" data-i18n="featured.kicker">Sélection</p>
-          <h2 data-i18n="featured.title" data-a='{"x":[[0,-60],[0.25,0],[0.75,0],[1,60]]}'>Une sélection soignée</h2>
-          <p data-i18n="featured.sub" data-a='{"x":[[0,60],[0.25,0],[0.75,0],[1,-60]]}'>Nos créations les plus aimées, entre savoir-faire traditionnel et esthétique moderne.</p>
-        </div>
-        <a class="vn-btn-outline" href="galerie.html" data-i18n="featured.all">Voir tout</a>
-      </div>
-      <div class="vn-feat-grid">
-        <div>
-          <div class="vn-card">
-            <div class="vn-land" id="featured-cake-anchor" aria-hidden="true"></div>
-            <div class="vn-card-body">
-              <h3 data-i18n="featured.c1">Layer cake signature</h3>
-              <span data-i18n="featured.view">Voir</span>
-            </div>
-          </div>
-        </div>
-        <div data-a='{"y":[[0.1,80],[0.35,0],[0.65,0],[0.9,-80]]}'>
-          <div class="vn-card">
-            <div class="vn-card-img"><img src="https://cdn.jsdelivr.net/gh/venom76568/cake-3d-website@main/public/images/chocolate_ganache_drip_cake.webp" alt="Drip chocolat" loading="lazy"></div>
-            <div class="vn-card-body">
-              <h3 data-i18n="featured.c2">Drip chocolat</h3>
-              <span data-i18n="featured.view">Voir</span>
-            </div>
-          </div>
-        </div>
-        <div data-a='{"y":[[0.15,80],[0.4,0],[0.6,0],[0.85,-80]]}'>
-          <div class="vn-card">
-            <div class="vn-card-img"><img src="https://cdn.jsdelivr.net/gh/venom76568/cake-3d-website@main/public/images/artisanal_strawberry_shortcake.webp" alt="Fraise et chantilly" loading="lazy"></div>
-            <div class="vn-card-body">
-              <h3 data-i18n="featured.c3">Fraise &amp; chantilly</h3>
-              <span data-i18n="featured.view">Voir</span>
-            </div>
-          </div>
-        </div>
-        <div data-a='{"y":[[0.2,80],[0.45,0],[0.55,0],[0.8,-80]]}'>
-          <div class="vn-card">
-            <div class="vn-plate" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/venom76568/cake-3d-website@main/public/images/ceramic_plate.webp" alt="" loading="lazy"></div>
-            <div class="vn-card-body">
-              <h3 data-i18n="featured.c4">Votre création ici ?</h3>
-              <span data-i18n="featured.view">Voir</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="vn-menu" id="menu" data-scope="menu">
-    <div class="vn-wrap">
-      <div class="vn-menu-head" data-a='{"y":[[0,60],[0.2,0],[0.8,0],[1,-60]],"o":[[0,0],[0.15,1],[0.85,1],[1,0]]}'>
-        <p class="vn-kicker" data-i18n="menu.kicker">La carte</p>
-        <h2 data-i18n="menu.title">La Collection</h2>
-        <div class="vn-line" aria-hidden="true"></div>
-        <p data-i18n="menu.sub">Des gâteaux méticuleusement travaillés, qui marient ingrédients de saison et techniques actuelles.</p>
-      </div>
-      <div class="vn-menu-grid">
-        <div class="vn-item" data-a='{"x":[[0.02,-40],[0.30000000000000004,0]],"y":[[0.02,40],[0.30000000000000004,0]],"o":[[0.02,0],[0.30000000000000004,1]]}'>
-          <div class="vn-item-img"><img src="images/gallery/photo-02.jpg" alt="Mariage" loading="lazy"></div>
-          <div class="vn-item-top"><div><h4 data-i18n="menu.c1">Mariage</h4><p data-i18n="menu.d1">La pièce montée de votre grand jour, élégante et personnalisée.</p></div></div>
-          <a class="vn-item-btn" href="#configurateur" data-i18n="menu.order">Commander</a>
-          <div class="vn-item-line" aria-hidden="true"><i></i></div>
-        </div>
-        <div class="vn-item" data-a='{"x":[[0.04,40],[0.32,0]],"y":[[0.04,40],[0.32,0]],"o":[[0.04,0],[0.32,1]]}'>
-          <div class="vn-item-img"><img src="images/gallery/photo-05.jpg" alt="Anniversaire" loading="lazy"></div>
-          <div class="vn-item-top"><div><h4 data-i18n="menu.c2">Anniversaire</h4><p data-i18n="menu.d2">Un layer cake qui fait souffler les bougies en beauté.</p></div></div>
-          <a class="vn-item-btn" href="#configurateur" data-i18n="menu.order">Commander</a>
-          <div class="vn-item-line" aria-hidden="true"><i></i></div>
-        </div>
-        <div class="vn-item" data-a='{"x":[[0.06,-40],[0.34,0]],"y":[[0.06,40],[0.34,0]],"o":[[0.06,0],[0.34,1]]}'>
-          <div class="vn-item-img"><img src="images/gallery/photo-09.jpg" alt="Kids" loading="lazy"></div>
-          <div class="vn-item-top"><div><h4 data-i18n="menu.c3">Kids</h4><p data-i18n="menu.d3">Couleurs, sprinkles et joie pour les petites fêtes.</p></div></div>
-          <a class="vn-item-btn" href="#configurateur" data-i18n="menu.order">Commander</a>
-          <div class="vn-item-line" aria-hidden="true"><i></i></div>
-        </div>
-        <div class="vn-item" data-a='{"x":[[0.08,-40],[0.36000000000000004,0]],"y":[[0.08,40],[0.36000000000000004,0]],"o":[[0.08,0],[0.36000000000000004,1]]}'>
-          <div class="vn-item-img"><img src="images/gallery/photo-13.jpg" alt="Luxe" loading="lazy"></div>
-          <div class="vn-item-top"><div><h4 data-i18n="menu.c4">Luxe</h4><p data-i18n="menu.d4">Finitions dorées et saveurs rares pour les grandes occasions.</p></div></div>
-          <a class="vn-item-btn" href="#configurateur" data-i18n="menu.order">Commander</a>
-          <div class="vn-item-line" aria-hidden="true"><i></i></div>
-        </div>
-        <div class="vn-item" data-a='{"x":[[0.1,40],[0.38,0]],"y":[[0.1,40],[0.38,0]],"o":[[0.1,0],[0.38,1]]}'>
-          <div class="vn-item-img"><img src="images/gallery/photo-21.jpg" alt="Élégant" loading="lazy"></div>
-          <div class="vn-item-top"><div><h4 data-i18n="menu.c5">Élégant</h4><p data-i18n="menu.d5">Lignes épurées, glaçage parfait, chic absolu.</p></div></div>
-          <a class="vn-item-btn" href="#configurateur" data-i18n="menu.order">Commander</a>
-          <div class="vn-item-line" aria-hidden="true"><i></i></div>
-        </div>
-        <div class="vn-item" data-a='{"x":[[0.12000000000000001,-40],[0.4,0]],"y":[[0.12000000000000001,40],[0.4,0]],"o":[[0.12000000000000001,0],[0.4,1]]}'>
-          <div class="vn-item-img"><img src="images/gallery/photo-27.jpg" alt="Sur mesure" loading="lazy"></div>
-          <div class="vn-item-top"><div><h4 data-i18n="menu.c6">Sur mesure</h4><p data-i18n="menu.d6">Vous rêvez d'un gâteau unique ? On le crée ensemble.</p></div></div>
-          <a class="vn-item-btn" href="#configurateur" data-i18n="menu.order">Commander</a>
-          <div class="vn-item-line" aria-hidden="true"><i></i></div>
-        </div>
-      </div>
-      <div class="vn-menu-foot rv">
-        <p data-i18n="menu.count">6 catégories — chaque gâteau est 100 % personnalisable</p>
-        <a class="vn-btn vn-btn-primary" href="galerie.html" data-i18n="menu.all">Voir toutes les créations <span aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </section>
-
-  <section class="vn-reviews" id="avis" data-scope="reviews">
-    <div class="vn-reviews-bg" data-a='{"y":[[0,-60],[1,60]]}' aria-hidden="true"></div>
-    <div class="vn-wrap">
-      <div data-a='{"y":[[0,50],[0.25,0],[0.75,0],[1,-50]],"o":[[0,0],[0.2,1],[0.8,1],[1,0]]}'>
-        <h2 data-i18n="reviews.title">Mots gourmands</h2>
-        <div class="vn-line" aria-hidden="true"></div>
-        <p class="vn-reviews-sub" data-i18n="reviews.sub">Ceux qui ont goûté nos créations vous le disent mieux que nous.</p>
-      </div>
-      <div class="vn-rev-grid">
-        <div class="vn-rev-card" data-a='{"x":[[0.1,-60],[0.35,0],[0.65,0],[0.9,60]],"o":[[0.1,0],[0.3,1],[0.7,1],[0.9,0]]}'>
-          <p class="stars" aria-hidden="true">★★★★★</p>
-          <blockquote data-i18n="reviews.q1">« Le gâteau d'anniversaire était magnifique et délicieux. Toute la famille a adoré ! »</blockquote>
-          <cite data-i18n="reviews.a1">Sarah — Luxembourg</cite>
-        </div>
-        <div class="vn-rev-card" data-a='{"x":[[0.1,60],[0.35,0],[0.65,0],[0.9,-60]],"o":[[0.1,0],[0.3,1],[0.7,1],[0.9,0]]}'>
-          <p class="stars" aria-hidden="true">★★★★★</p>
-          <blockquote data-i18n="reviews.q2">« Un layer cake de mariage sublime, aussi beau que bon. Merci Fabiola ! »</blockquote>
-          <cite data-i18n="reviews.a2">Tom &amp; Laura — Esch</cite>
-        </div>
-      </div>
+      <a href="#process" class="cin-scroll" data-i18n="an.scroll" aria-label="Scroll">Fais défiler ↓</a>
     </div>
   </section>
 
   <main>
-  <section class="section" id="tarifs">
+    <section class="section section-alt" id="process">
+      <div class="section-head reveal">
+        <p class="section-kicker" data-i18n="process.kicker">Savoir-faire</p>
+        <h2 data-i18n="process.title">Comment naît votre gâteau</h2>
+      </div>
+      <div class="cake-stage reveal" aria-hidden="true">
+        <div class="cake-visual" id="process-cake">
+          <div class="cake-plate"></div>
+          <div class="cake-layer l3"><div class="cake-drip"></div></div>
+          <div class="cake-layer l2"><div class="cake-drip"></div></div>
+          <div class="cake-layer l1"><div class="cake-drip"></div></div>
+          <div class="cake-topper">♥</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li class="step reveal">
+          <span class="step-num">01</span>
+          <h3 data-i18n="process.s1t">Votre idée</h3>
+          <p data-i18n="process.s1d">Vous choisissez un modèle, un thème, des couleurs — ou vous m'envoyez une photo d'inspiration.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-num">02</span>
+          <h3 data-i18n="process.s2t">Les saveurs</h3>
+          <p data-i18n="process.s2d">Génoise moelleuse et garnitures choisies couche par couche : vanille, chocolat, fraise, caramel, Kinder Bueno, pistache…</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-num">03</span>
+          <h3 data-i18n="process.s3t">L'assemblage</h3>
+          <p data-i18n="process.s3d">Chaque étage est monté, garni puis nappé d'un glaçage lisse pour un rendu parfait.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-num">04</span>
+          <h3 data-i18n="process.s4t">La décoration</h3>
+          <p data-i18n="process.s4d">Fruits frais, chocolat, fleurs, messages personnalisés : la touche finale qui fait sensation.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="tarifs">
       <div class="section-head reveal">
         <p class="section-kicker" data-i18n="price.kicker">Tarifs</p>
         <h2 data-i18n="price.title">Combien ça coûte ?</h2>
@@ -439,11 +333,8 @@
     </section>
   </main>
 
-  <footer class="vn-footer">
-    <div class="vn-wrap vn-footer-in">
-      <span class="vn-logo">Fabiola<i>.</i></span>
-      <p>© <span id="year"></span> Fabiola Lleshi — <span data-i18n="footer.tag">Préparation de gâteaux · Luxembourg</span></p>
-    </div>
+  <footer class="footer">
+    <p>© <span id="year"></span> Fabiola Lleshi — <span data-i18n="footer.tag">Préparation de gâteaux · Luxembourg</span></p>
   </footer>
 
   <div class="lightbox" id="lightbox" hidden>
@@ -453,11 +344,10 @@
     <button class="lb-nav lb-next" id="lb-next" aria-label="Suivant">›</button>
   </div>
 
-    <script src="js/data.js?v=4"></script>
+  <script src="js/data.js?v=4"></script>
   <script src="js/i18n.js?v=4"></script>
   <script src="js/app.js?v=5"></script>
-  <script src="js/venom.js?v=1" defer></script>
-  <script src="js/cinema.js?v=1" defer></script>
+  <script src="js/cinema.js?v=2" defer></script>
   <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

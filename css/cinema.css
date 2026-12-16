@@ -37,7 +37,7 @@
 
 .cin-light {
   background: radial-gradient(34% 34% at var(--lx, 50%) var(--ly, 38%),
-    rgba(244, 197, 96, 0.34) 0%, rgba(244, 197, 96, 0.1) 42%, transparent 70%);
+    rgba(212, 175, 55, 0.3) 0%, rgba(212, 175, 55, 0.1) 42%, transparent 70%);
   mix-blend-mode: screen;
 }
 
@@ -64,13 +64,13 @@
   line-height: 0.9;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #f6ead6;
+  color: #f5f0e4;
   user-select: none;
   will-change: transform, opacity, filter;
 }
 
 .cin-title span { display: block; }
-.cin-title span:last-child { font-style: italic; font-weight: 500; color: #e0b45e; }
+.cin-title span:last-child { font-style: italic; font-weight: 500; color: #f1d489; }
 
 /* Le gâteau — héros */
 .cin-cake-wrap {
@@ -89,7 +89,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: 0 60px 90px -40px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(224, 180, 94, 0.25), 0 0 90px -30px rgba(224, 180, 94, 0.35);
+  box-shadow: 0 60px 90px -40px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(212, 175, 55, 0.25), 0 0 90px -30px rgba(212, 175, 55, 0.35);
   will-change: transform;
 }
 
@@ -103,6 +103,13 @@
 }
 
 .cin-cake img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Variante détourée : ajouter .cutout au gâteau ou au détail */
+.cin-cake.cutout { border-radius: 0; overflow: visible; box-shadow: none; }
+.cin-cake.cutout img { object-fit: contain; filter: drop-shadow(0 40px 40px rgba(0, 0, 0, 0.6)); }
+.cin-cake.cutout::after { display: none; }
+.cin-detail.cutout { border-radius: 0; overflow: visible; box-shadow: none; }
+.cin-detail.cutout img { object-fit: contain; filter: drop-shadow(0 30px 30px rgba(0, 0, 0, 0.6)); }
 
 .cin-shadow {
   position: absolute;
@@ -129,7 +136,7 @@
   overflow: hidden;
   opacity: 0;
   transform: scale(0.55);
-  box-shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(224, 180, 94, 0.3);
+  box-shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(212, 175, 55, 0.3);
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -148,7 +155,7 @@
   font-size: clamp(26px, 3.6vw, 48px);
   line-height: 1.14;
   font-weight: 500;
-  color: #f6ead6;
+  color: #f5f0e4;
   opacity: 0;
   will-change: transform, opacity;
 }
@@ -186,9 +193,33 @@
 
 .cin-ctas.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-.cin-ctas .vn-btn-primary { color: #2a1408; background: linear-gradient(135deg, #f0c96f, #d4a853); }
-.cin-ctas .vn-btn-ghost { color: #f6ead6; border-color: rgba(246, 234, 214, 0.4); }
-.cin-ctas .vn-btn-ghost:hover { background: rgba(246, 234, 214, 0.12); color: #fff; }
+.cin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 15px 28px;
+  border-radius: 999px;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s;
+}
+
+.cin-btn-primary {
+  color: #161000;
+  background: linear-gradient(135deg, #f1d489, #d4af37);
+  box-shadow: 0 14px 34px -14px rgba(212, 175, 55, 0.55);
+}
+
+.cin-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 20px 44px -14px rgba(212, 175, 55, 0.65); }
+.cin-btn-primary span { transition: transform 0.3s; }
+.cin-btn-primary:hover span { transform: translateX(4px); }
+
+.cin-btn-ghost { color: #f5f0e4; border: 1px solid rgba(245, 240, 228, 0.35); }
+.cin-btn-ghost:hover { border-color: rgba(245, 240, 228, 0.7); transform: translateY(-2px); }
 
 .cin-scroll {
   position: absolute;

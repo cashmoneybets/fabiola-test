@@ -18,6 +18,16 @@
   const phrase = scene.querySelector('.cin-phrase');
   const ctas = scene.querySelector('.cin-ctas');
   const canvas = scene.querySelector('.cin-stars');
+  const imgCake = scene.querySelector('#cin-img-cake');
+  const imgDetail = scene.querySelector('#cin-img-detail');
+  const cfgCake = scene.dataset.imgCake;
+  const cfgDetail = scene.dataset.imgDetail;
+  if (cfgCake && imgCake) imgCake.src = cfgCake;
+  if (cfgDetail && imgDetail) imgDetail.src = cfgDetail;
+  if (scene.dataset.cutout === 'true') {
+    if (cake) cake.classList.add('cutout');
+    if (detail) detail.classList.add('cutout');
+  }
 
   /* --- phrase mot par mot (re-construite après chaque changement de langue) --- */
   let words = [];
