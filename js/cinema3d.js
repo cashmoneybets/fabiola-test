@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const sceneEl = document.getElementById('accueil');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -24,6 +25,8 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      glScene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
       renderer.domElement.className = 'cin-canvas';
       renderer.domElement.setAttribute('aria-hidden', 'true');
 
@@ -62,6 +65,14 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
         sceneEl.dataset.model,
         (gltf) => {
           const model = gltf.scene;
+          model.traverse((obj) => {
+            if (obj.isMesh && obj.material) {
+              const m = obj.material;
+              m.envMapIntensity = 0.7;
+              if (m.roughness !== undefined && m.roughness > 0.85) m.roughness = 0.5;
+              if (m.metalness !== undefined && m.metalness > 0.5) m.metalness = 0.1;
+            }
+          });
           const box = new THREE.Box3().setFromObject(model);
           const size = box.getSize(new THREE.Vector3());
           const center = box.getCenter(new THREE.Vector3());
@@ -115,7 +126,7 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
         const c = window.__cinCine || { px: 0, mx: 0, my: 0, ang: 0 };
         const px = c.px || 0;
 
-        group.rotation.y = t * 0.00012 + (px / 100) * Math.PI * 1.7 + (c.mx || 0) * 0.1;
+        group.rotation.y = t * 0.00042 + (px / 100) * Math.PI * 1.7 + (c.mx || 0) * 0.1;
         group.rotation.x = THREE.MathUtils.clamp((c.my || 0) * 0.06, -0.09, 0.09);
 
         camZ += (seg(px, [[0, 5.1], [20, 4.5], [55, 4.7], [72, 3.3], [86, 2.9], [100, 5.8]]) - camZ) * 0.08;
