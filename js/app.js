@@ -973,39 +973,13 @@
         .map((f, i) => state.tiers > 1 ? `${t('tier.word')} ${i + 1} : ${flavorLabel(f, i)}` : flavorLabel(f, i))
         .join(' · ');
       const occasion = $('#f-occasion').value;
-      const recapCanvas = cakePreviewCanvas([
-        ['Client', $('#f-name').value || '—'],
-        ['Modèle', currentModelLabel()],
-        ['Étages', t('tier.' + state.tiers)],
-        ['Saveurs', flavorsText],
-        ['Occasion', occasion ? t('occ.' + occasion) : '—'],
-        ['Parts', $('#f-servings').value || '—'],
-        ['Message', $('#f-message').value ? `« ${$('#f-message').value} »` : '—'],
-        ['Date', $('#f-date').value || '—']
-      ]);
-      const [apercuB64, recapB64, modelB64, photoB64] = await Promise.all([
-        dataURLToBase64(drawCakePreview()),
-        blobToBase64(canvasToPdfBlob(recapCanvas)),
-        fetchModelBlob().then((b) => (b ? blobToBase64(b) : null)),
-        state.photoData ? downscaleDataURL(state.photoData, 1600, 0.8).then((d) => d.split(',')[1]) : null
-      ]);
-      const attachments = [
-        { filename: 'apercu-gateau.png', filetype: 'image/png', filebase64: apercuB64 },
-        { filename: 'recapitulatif-commande.pdf', filetype: 'application/pdf', filebase64: recapB64 }
-      ];
-      if (modelB64) attachments.push({ filename: 'modele.jpg', filetype: 'image/jpeg', filebase64: modelB64 });
-      if (photoB64) {
-        const photoMime = (state.photoData.match(/data:([^;]+)/) || [, 'image/jpeg'])[1];
-        attachments.push({ filename: 'photo-reference.jpg', filetype: photoMime, filebase64: photoB64 });
-      }
-      await fetch('https://api.web3forms.com/submit', {
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: W3F_ACCESS_KEY,
           subject: `🎂 Nouvelle commande gâteau — ${$('#f-name').value || occasion || 'client'}`,
           from_name: $('#f-name').value || 'Site Fabiola Cakes',
-          replyto: '',
           modele: currentModelLabel(),
           etages: t('tier.' + state.tiers),
           saveurs: flavorsText,
@@ -1015,10 +989,23 @@
           date_souhaitee: $('#f-date').value || '—',
           photo_reference: state.photo ? 'Oui (jointe)' : 'Non',
           lien_modele: typeof state.model === 'number' ? new URL(MODELS[state.model], location.href).href : '',
-          attachments
+          message: [
+            `Client : ${$('#f-name').value || '—'}`,
+            `Modèle : ${currentModelLabel()}`,
+            `Étages : ${t('tier.' + state.tiers)}`,
+            `Saveurs : ${flavorsText}`,
+            `Occasion : ${occasion ? t('occ.' + occasion) : '—'}`,
+            `Parts : ${$('#f-servings').value || '—'}`,
+            `Message : ${$('#f-message').value ? `« ${$('#f-message').value} » (${t('place.' + state.placement)})` : '—'}`,
+            `Date souhaitée : ${$('#f-date').value || '—'}`,
+            `Photo de référence : ${state.photo ? 'oui, envoyée dans WhatsApp' : 'non'}`,
+            typeof state.model === 'number' ? `Modèle (lien) : ${new URL(MODELS[state.model], location.href).href}` : ''
+          ].filter(Boolean).join('\n')
         }),
         keepalive: true
       });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.message || `HTTP ${res.status}`);
       showToast(t('email.toast'));
     } catch (err) {
       showToast(t('email.toastFail'));
