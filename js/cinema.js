@@ -157,10 +157,10 @@
 
       const px = pS * 100;
 
-      /* Gâteau : caméra continue */
-      let scale = seg(px, [[0, 0.6], [20, 1.1], [40, 1.3], [60, 1.42], [80, 1.58], [100, 0.5]]);
-      if (reduceMobile) scale *= 0.88;
-      const cx = seg(px, [[0, 0], [20, 0], [40, -8], [60, -6], [80, -4], [100, -26]]);
+      /* Gâteau : caméra continue (le zoom vient de l'échelle, jamais de cadrage) */
+      let scale = seg(px, [[0, 0.6], [20, 1.15], [40, 1.5], [60, 1.7], [80, 1.95], [100, 0.5]]);
+      if (reduceMobile) scale *= 0.84;
+      const cx = seg(px, [[0, 0], [20, 0], [40, -6], [60, -4], [80, -2], [100, -26]]);
       const cy = seg(px, [[0, 6], [20, 0], [40, -3], [60, 0], [80, 5], [100, 12]]);
       const rot = seg(px, [[0, 0], [60, -3], [80, 2], [100, 0]]);
       const cakeO = seg(px, [[0, 0], [12, 1], [92, 1], [100, 0.9]]);

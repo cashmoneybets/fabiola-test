@@ -16,10 +16,18 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
   } catch (e) { webgl = false; }
 
   if (holder && webgl) {
+    const showErr = (msg) => {
+      try {
+        const d = document.createElement('div');
+        d.textContent = '3D: ' + msg;
+        d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:999;background:#000c;color:#ffd27a;font:11px monospace;padding:4px 8px;border-radius:6px;max-width:80vw';
+        document.body.appendChild(d);
+      } catch (e) { /* noop */ }
+    };
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
-    } catch (e) { renderer = null; }
+    } catch (e) { renderer = null; showErr('webgl indisponible'); }
 
     if (renderer) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -47,10 +55,6 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
 
       const group = new THREE.Group();
       glScene.add(group);
-      const group2 = new THREE.Group();
-      group2.visible = false;
-      glScene.add(group2);
-      let model2ready = false;
 
       const draco = new DRACOLoader();
       draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
@@ -58,13 +62,49 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
       loader.setDRACOLoader(draco);
 
       let ready = false;
-      const failTimer = window.setTimeout(() => { if (!ready) teardown(); }, 15000);
+      const failTimer = window.setTimeout(() => { if (!ready) { showErr('chargement trop long'); teardown(); } }, 20000);
 
       function teardown() {
         window.clearTimeout(failTimer);
         try { renderer.dispose(); } catch (e) { /* noop */ }
         if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
         holder.classList.remove('cin-3d');
+      }
+
+      /* Second gâteau : chargé en parallèle, affiché pendant le zoom détail */
+      const group2 = new THREE.Group();
+      group2.visible = false;
+      glScene.add(group2);
+      let model2ready = false;
+      if (sceneEl.dataset.model2) {
+        loader.load(
+          sceneEl.dataset.model2,
+          (gltf2) => {
+            const m2 = gltf2.scene;
+            m2.traverse((obj) => {
+              if (obj.isMesh && obj.material) {
+                const mm = obj.material;
+                mm.envMapIntensity = 0.7;
+                if (mm.roughness !== undefined && mm.roughness > 0.85) mm.roughness = 0.5;
+                if (mm.metalness !== undefined && mm.metalness > 0.5) mm.metalness = 0.1;
+              }
+            });
+            const b2 = new THREE.Box3().setFromObject(m2);
+            const s2 = b2.getSize(new THREE.Vector3());
+            const c2 = b2.getCenter(new THREE.Vector3());
+            const k = 2.3 / Math.max(s2.y, 0.001);
+            m2.scale.setScalar(k);
+            m2.position.x -= c2.x * k;
+            m2.position.z -= c2.z * k;
+            m2.position.y -= b2.min.y * k;
+            group2.add(m2);
+            model2ready = true;
+            const detailEl = sceneEl.querySelector('.cin-detail');
+            if (detailEl) detailEl.style.display = 'none';
+          },
+          undefined,
+          (err) => { showErr('gateau 2: ' + (err && err.message ? err.message : 'echec')); }
+        );
       }
 
       loader.load(
@@ -94,41 +134,9 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
           ready = true;
           window.clearTimeout(failTimer);
           resize();
-
-          /* Second gâteau : remplace le premier pendant le zoom détail */
-          if (sceneEl.dataset.model2) {
-            loader.load(
-              sceneEl.dataset.model2,
-              (gltf2) => {
-                const m2 = gltf2.scene;
-                m2.traverse((obj) => {
-                  if (obj.isMesh && obj.material) {
-                    const mm = obj.material;
-                    mm.envMapIntensity = 0.7;
-                    if (mm.roughness !== undefined && mm.roughness > 0.85) mm.roughness = 0.5;
-                    if (mm.metalness !== undefined && mm.metalness > 0.5) mm.metalness = 0.1;
-                  }
-                });
-                const b2 = new THREE.Box3().setFromObject(m2);
-                const s2 = b2.getSize(new THREE.Vector3());
-                const c2 = b2.getCenter(new THREE.Vector3());
-                const k = 2.3 / Math.max(s2.y, 0.001);
-                m2.scale.setScalar(k);
-                m2.position.x -= c2.x * k;
-                m2.position.z -= c2.z * k;
-                m2.position.y -= b2.min.y * k;
-                group2.add(m2);
-                model2ready = true;
-                const detailEl = sceneEl.querySelector('.cin-detail');
-                if (detailEl) detailEl.style.display = 'none';
-              },
-              undefined,
-              () => { /* la photo détail reste en secours */ }
-            );
-          }
         },
         undefined,
-        () => { teardown(); }
+        (err) => { showErr('gateau 1: ' + (err && err.message ? err.message : 'echec')); teardown(); }
       );
 
       const resize = () => {
@@ -178,7 +186,7 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
           group2.scale.setScalar(0.88 + 0.12 * pop);
         }
 
-        camZ += (seg(px, [[0, 4.8], [20, 3.9], [55, 4.0], [72, 2.7], [86, 2.3], [100, 5.4]]) - camZ) * 0.08;
+        camZ += (seg(px, [[0, 5.2], [20, 4.5], [55, 4.4], [72, 4.1], [86, 4.0], [100, 5.8]]) - camZ) * 0.08;
         camera.position.set((c.mx || 0) * 0.35, 1.15 - (c.my || 0) * 0.2, camZ);
         camera.lookAt(0, 0.95, 0);
 
