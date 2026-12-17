@@ -12,7 +12,8 @@
     flavorOther: '',
     placement: 'top',
     photo: false,
-    photoData: null
+    photoData: null,
+    extra: false
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -342,6 +343,7 @@
     if (parts && parts > (TIER_PARTS[state.tiers] || 12)) {
       price = Math.max(price, Math.ceil((parts * 2.4) / 5) * 5);
     }
+    if (state.extra) price += 10;
     return price;
   }
 
@@ -478,6 +480,7 @@
     const deposit = Math.round(price * 30) / 100;
     const fmtPrice = (n) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace('.', ',')} €`);
     lines.push(`💶 ${t('wa.price')} : ${fmtPrice(price)} · ${t('price.deposit')} : ${fmtPrice(deposit)}`);
+    if (state.extra) lines.push(`🌿 ${t('wa.extra')} : +10 €`);
     if ($('#f-name') && $('#f-name').value) lines.push(`🙋 ${t('wa.name')} : ${$('#f-name').value}`);
     if (state.photo) lines.push('', t('wa.photo'));
     const calUrl = buildCalLink();
@@ -1039,6 +1042,7 @@
             `Message : ${$('#f-message').value ? `« ${$('#f-message').value} » (${t('place.' + state.placement)})` : '—'}`,
             `Date souhaitée : ${$('#f-date').value || '—'}`,
             `Photo de référence : ${state.photo ? 'oui, envoyée dans WhatsApp' : 'non'}`,
+            `Déco extra (+10 €) : ${state.extra ? 'oui' : 'non'}`,
             typeof state.model === 'number' ? `Modèle (lien) : ${new URL(MODELS[state.model], location.href).href}` : '',
             buildCalLink() ? `Calendrier : ${buildCalLink()}` : ''
           ].filter(Boolean).join('\n')
@@ -1069,6 +1073,17 @@
   initPlacement();
   initPhoto();
   initContactForm();
+
+  (function initExtra() {
+    const cb = $('#f-extra');
+    if (!cb) return;
+    cb.addEventListener('change', () => {
+      state.extra = cb.checked;
+      renderSummary();
+      updatePriceEstimate(true);
+      updateWaLink();
+    });
+  })();
 
   (function initWero() {
     const copyBtn = $('#wero-copy');
