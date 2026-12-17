@@ -21,16 +21,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <link rel="stylesheet" href="css/style.css?v=16">
   <link rel="stylesheet" href="css/cinematic.css?v=1">
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "/js/vendor/three/three.module.js",
-      "three/addons/": "/js/vendor/three/addons/"
-    }
-  }
-  </script>
   <script>
   history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -274,27 +266,6 @@
             </div>
             <p class="pe-note" data-i18n="price.disclaimer">Tarifs indicatifs « à partir de ». Le prix final dépend du modèle, de la décoration et des saveurs choisis — devis gratuit sur WhatsApp.</p>
           </div>
-
-          <div class="cake3d-wrap" id="cake3d-wrap">
-            <div class="c3d-head">
-              <h4 data-i18n="c3d.title">Le montage en direct</h4>
-              <p data-i18n="c3d.hint">Votre gâteau se construit en 3D, étage par étage, avec vos saveurs.</p>
-            </div>
-            <div class="c3d-stage" id="cake3d-stage">
-              <div class="c3d-loading" id="c3d-loading" data-i18n="c3d.loading">Chargement de la scène 3D…</div>
-            </div>
-            <div class="c3d-bar" id="c3d-bar">
-              <span class="c3d-step" id="c3d-step"></span>
-              <div class="c3d-btns">
-                <button type="button" id="c3d-replay" data-i18n="c3d.replay">Rejouer</button>
-                <button type="button" id="c3d-pause" data-i18n="c3d.pause">Pause</button>
-                <button type="button" id="c3d-finish" data-i18n="c3d.finish">Résultat final</button>
-                <button type="button" id="c3d-spin" data-i18n="c3d.spinOn">Rotation : ON</button>
-                <button type="button" id="c3d-speed" data-i18n="c3d.speed">Vitesse : x1</button>
-                <button type="button" id="c3d-cam" data-i18n="c3d.bag">Vue poche</button>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div class="config-step" data-step="3">
@@ -421,8 +392,8 @@
   </div>
 
   <script src="js/data.js?v=4"></script>
-  <script src="js/i18n.js?v=7"></script>
-  <script src="js/app.js?v=16"></script>
+  <script src="js/i18n.js?v=8"></script>
+  <script src="js/app.js?v=17"></script>
   <script src="js/scene.js?v=1"></script>
   <script>
   if ('serviceWorker' in navigator) {
