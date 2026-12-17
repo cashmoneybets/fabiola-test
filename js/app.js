@@ -129,6 +129,107 @@
     $('#preview-hint').textContent = t('preview.hintPicked');
   }
 
+  const FLAVOR_THUMBS = {};
+
+  function flavorThumb(id) {
+    if (FLAVOR_THUMBS[id]) return FLAVOR_THUMBS[id];
+    const c = document.createElement('canvas');
+    c.width = 96; c.height = 96;
+    const x = c.getContext('2d');
+    const rr = (a, b, w, h, r) => { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); };
+    const bgG = x.createLinearGradient(0, 0, 96, 96);
+    bgG.addColorStop(0, '#241a12');
+    bgG.addColorStop(1, '#15100b');
+    x.fillStyle = bgG; rr(2, 2, 92, 92, 20); x.fill();
+    x.strokeStyle = 'rgba(212,175,55,0.35)'; x.lineWidth = 2; rr(2, 2, 92, 92, 20); x.stroke();
+
+    if (id === 'fraise') {
+      const g = x.createLinearGradient(48, 26, 48, 76);
+      g.addColorStop(0, '#ff97a8'); g.addColorStop(1, '#d94f63');
+      x.fillStyle = g;
+      x.beginPath();
+      x.moveTo(48, 74);
+      x.quadraticCurveTo(24, 56, 26, 42);
+      x.quadraticCurveTo(28, 28, 48, 28);
+      x.quadraticCurveTo(68, 28, 70, 42);
+      x.quadraticCurveTo(72, 56, 48, 74);
+      x.fill();
+      x.fillStyle = '#5f8f4e';
+      [[48, 24, 10, 5], [38, 26, 8, 4], [58, 26, 8, 4]].forEach(([lx, ly, lw, lh]) => { x.beginPath(); x.ellipse(lx, ly, lw, lh, 0, 0, Math.PI * 2); x.fill(); });
+      x.fillStyle = '#ffe9a8';
+      [[40, 42], [48, 38], [56, 42], [44, 52], [52, 52], [48, 62]].forEach(([sx, sy]) => { x.beginPath(); x.ellipse(sx, sy, 1.6, 2.4, 0, 0, Math.PI * 2); x.fill(); });
+      x.fillStyle = 'rgba(255,255,255,0.35)';
+      x.beginPath(); x.ellipse(38, 38, 6, 9, -0.5, 0, Math.PI * 2); x.fill();
+    } else if (id === 'chocolat') {
+      const g = x.createLinearGradient(24, 26, 72, 76);
+      g.addColorStop(0, '#7a4e2e'); g.addColorStop(1, '#3c2413');
+      x.fillStyle = g; rr(24, 28, 48, 44, 8); x.fill();
+      x.strokeStyle = 'rgba(0,0,0,0.4)'; x.lineWidth = 2.4;
+      x.beginPath(); x.moveTo(48, 30); x.lineTo(48, 70); x.moveTo(26, 50); x.lineTo(70, 50); x.stroke();
+      x.fillStyle = '#5a3a20';
+      x.beginPath(); x.moveTo(34, 28); x.quadraticCurveTo(38, 44, 42, 28); x.fill();
+      x.beginPath(); x.moveTo(56, 28); x.quadraticCurveTo(60, 40, 64, 28); x.fill();
+      x.fillStyle = 'rgba(255,255,255,0.22)'; rr(26, 30, 20, 8, 4); x.fill();
+    } else if (id === 'kinder-bueno') {
+      const g = x.createLinearGradient(24, 26, 72, 76);
+      g.addColorStop(0, '#b5783f'); g.addColorStop(1, '#7c4c22');
+      x.fillStyle = g; rr(22, 32, 52, 36, 8); x.fill();
+      x.strokeStyle = 'rgba(255,240,210,0.85)'; x.lineWidth = 3; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(28, 40); x.quadraticCurveTo(48, 52, 68, 40); x.stroke();
+      x.beginPath(); x.moveTo(28, 54); x.quadraticCurveTo(48, 64, 68, 54); x.stroke();
+      x.fillStyle = 'rgba(255,240,210,0.9)';
+      [[36, 46], [56, 46], [46, 60]].forEach(([nx, ny]) => { x.beginPath(); x.ellipse(nx, ny, 3.4, 2.2, 0.4, 0, Math.PI * 2); x.fill(); });
+    } else if (id === 'caramel') {
+      const g = x.createLinearGradient(24, 26, 72, 76);
+      g.addColorStop(0, '#e8b063'); g.addColorStop(1, '#b57a2a');
+      x.fillStyle = g; rr(24, 28, 48, 44, 12); x.fill();
+      x.strokeStyle = '#ffd98a'; x.lineWidth = 5; x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(36, 62);
+      x.quadraticCurveTo(30, 48, 42, 42);
+      x.quadraticCurveTo(58, 36, 60, 48);
+      x.quadraticCurveTo(61, 56, 50, 54);
+      x.stroke();
+      x.fillStyle = 'rgba(255,255,255,0.3)'; x.beginPath(); x.ellipse(38, 36, 9, 5, -0.4, 0, Math.PI * 2); x.fill();
+    } else if (id === 'pistache') {
+      x.fillStyle = '#7a9a4d';
+      x.beginPath(); x.ellipse(38, 48, 14, 20, -0.3, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#a9c47a';
+      x.beginPath(); x.ellipse(38, 48, 9, 14, -0.3, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#5c7436'; x.lineWidth = 2;
+      x.beginPath(); x.ellipse(38, 48, 9, 14, -0.3, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = '#8fb25f';
+      x.beginPath(); x.ellipse(62, 46, 12, 17, 0.35, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#241a12';
+      x.beginPath(); x.ellipse(63, 52, 7, 10, 0.35, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#cfe3a8';
+      x.beginPath(); x.ellipse(63, 50, 5, 7, 0.35, 0, Math.PI * 2); x.fill();
+    } else if (id === 'vanille') {
+      x.lineCap = 'round';
+      [[-0.45, '#4a2d18'], [0.35, '#3c2413']].forEach(([rot, col], i) => {
+        x.save(); x.translate(48 + (i ? 6 : -6), 50); x.rotate(rot);
+        x.fillStyle = col; rr(-30, -6, 60, 12, 6); x.fill();
+        x.strokeStyle = 'rgba(255,235,190,0.35)'; x.lineWidth = 1.6;
+        x.beginPath(); x.moveTo(-24, 0); x.lineTo(24, 0); x.stroke();
+        x.restore();
+      });
+      x.fillStyle = 'rgba(255,240,200,0.9)';
+      [[36, 40], [56, 44], [44, 62], [60, 58], [30, 52]].forEach(([sx, sy]) => { x.beginPath(); x.arc(sx, sy, 1.3, 0, Math.PI * 2); x.fill(); });
+    } else {
+      x.fillStyle = '#f2e2c4';
+      x.beginPath(); x.moveTo(28, 70); x.lineTo(48, 26); x.lineTo(68, 70); x.closePath(); x.fill();
+      x.fillStyle = '#e56a86'; rr(28, 56, 40, 7, 3); x.fill();
+      x.fillStyle = '#6b4429'; rr(28, 63, 40, 7, 3); x.fill();
+      x.fillStyle = '#f7e8c8'; x.beginPath(); x.moveTo(44, 30); x.lineTo(52, 30); x.lineTo(56, 44); x.lineTo(40, 44); x.closePath(); x.fill();
+    }
+    const shine = x.createLinearGradient(0, 0, 96, 96);
+    shine.addColorStop(0, 'rgba(255,255,255,0.14)');
+    shine.addColorStop(0.5, 'rgba(255,255,255,0)');
+    x.fillStyle = shine; rr(2, 2, 92, 92, 20); x.fill();
+    FLAVOR_THUMBS[id] = c.toDataURL('image/png');
+    return FLAVOR_THUMBS[id];
+  }
+
   function renderFlavorRows() {
     const rows = $('#flavor-rows');
     const labels = { 1: 'tier.1', 2: 'tier.2', 3: 'tier.3' };
@@ -138,7 +239,7 @@
         <div class="flavor-chips">
           ${FLAVORS.map((f) => `
             <button type="button" class="flavor-chip ${state.flavors[tier] === f.id ? 'active' : ''}" data-tier="${tier}" data-flavor="${f.id}">
-              <span class="f-dot" style="background:linear-gradient(180deg,${f.colors[0]},${f.colors[1]})"></span>${t('flavor.' + f.id)}
+              <img class="f-thumb" src="${flavorThumb(f.id)}" alt="" aria-hidden="true">${t('flavor.' + f.id)}
             </button>
           `).join('')}
         </div>

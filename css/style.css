@@ -676,6 +676,21 @@ img { display: block; max-width: 100%; }
 
 .flavor-chip .f-dot { width: 11px; height: 11px; border-radius: 50%; }
 
+.flavor-chip .f-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: block;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(212, 175, 55, 0.25);
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  flex-shrink: 0;
+}
+
+.flavor-chip:hover .f-thumb,
+.flavor-chip.active .f-thumb { transform: scale(1.12); }
+
+.flavor-chip.active .f-thumb { box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(212, 175, 55, 0.75); }
+
 .flavor-chip.active {
   border-color: var(--gold);
   background: rgba(212, 175, 55, 0.12);
