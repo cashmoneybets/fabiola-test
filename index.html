@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=12">
-  <link rel="stylesheet" href="css/cinema.css?v=5">
+  <link rel="stylesheet" href="css/cinema.css?v=6">
   <script>
   history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -49,6 +49,22 @@
       <div class="cin-light" aria-hidden="true"></div>
       <div class="cin-light2" aria-hidden="true"></div>
       <canvas class="cin-stars" aria-hidden="true"></canvas>
+      <div class="cin-choco" aria-hidden="true">
+        <svg viewBox="0 0 1440 230" preserveAspectRatio="none">
+          <path class="choco-base" d="M0,0 H1440 V50 C1420,50 1416,88 1398,88 C1380,88 1384,50 1360,50 C1336,50 1340,118 1316,118 C1292,118 1296,50 1268,50 C1244,50 1248,76 1224,76 C1200,76 1204,50 1178,50 C1152,50 1156,140 1130,140 C1104,140 1108,50 1080,50 C1056,50 1060,72 1036,72 C1012,72 1016,50 990,50 C964,50 968,105 942,105 C916,105 920,50 892,50 C868,50 872,66 848,66 C824,66 828,50 802,50 C776,50 780,128 754,128 C728,128 732,50 704,50 C680,50 684,70 660,70 C636,70 640,50 614,50 C588,50 592,112 566,112 C540,112 544,50 516,50 C492,50 496,64 472,64 C448,64 452,50 426,50 C400,50 404,134 378,134 C352,134 356,50 328,50 C304,50 308,68 284,68 C260,68 264,50 238,50 C212,50 216,98 190,98 C164,98 168,50 142,50 C118,50 122,60 98,60 C74,60 78,50 52,50 C28,50 32,80 8,80 C-4,80 0,50 0,50 Z"/>
+          <path class="choco-shine" d="M0,50 H1440" />
+          <path class="d" style="--dd:7.5s" d="M1312,100 h8 v52 q-4,14 -8,0 z"/>
+          <path class="d" style="--dd:9.5s;animation-delay:-3s" d="M1126,122 h8 v38 q-4,12 -8,0 z"/>
+          <path class="d" style="--dd:8.5s;animation-delay:-5s" d="M938,88 h8 v44 q-4,13 -8,0 z"/>
+          <path class="d" style="--dd:10s;animation-delay:-2s" d="M750,110 h8 v40 q-4,12 -8,0 z"/>
+          <path class="d" style="--dd:7s;animation-delay:-6s" d="M562,96 h8 v36 q-4,11 -8,0 z"/>
+          <path class="d" style="--dd:9s;animation-delay:-4.5s" d="M374,116 h8 v40 q-4,12 -8,0 z"/>
+          <path class="d" style="--dd:8s;animation-delay:-1.5s" d="M186,82 h8 v34 q-4,10 -8,0 z"/>
+          <circle class="drop" style="--df:9s" cx="1316" cy="168" r="4"/>
+          <circle class="drop" style="--df:11s;animation-delay:-4s" cx="754" cy="150" r="3.4"/>
+          <circle class="drop" style="--df:10s;animation-delay:-7s" cx="378" cy="172" r="3.8"/>
+        </svg>
+      </div>
       <h1 class="cin-title"><span>FABIOLA</span><span>Cakes</span></h1>
       <div class="cin-cake-wrap">
         <div class="cin-cake"><img id="cin-img-cake" src="images/gallery/photo-04.jpg" alt="Layer cake signature Fabiola Cakes" fetchpriority="high"></div>
