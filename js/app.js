@@ -38,6 +38,7 @@
     renderFlavorRows();
     renderSummary();
     updateWaLink();
+    if (cake3d && cake3d.ready) cake3d.setLabels(c3dLabels());
     updateContactWa();
   }
 
@@ -157,6 +158,7 @@
     void preview.offsetWidth;
     preview.classList.add('building');
     $('#preview-hint').textContent = t('preview.hintPicked');
+    syncCake3D();
   }
 
   const FLAVOR_THUMBS = {};
@@ -994,6 +996,89 @@
   initPlacement();
   initPhoto();
   initContactForm();
+  /* ----- Montage 3D (synchronisé avec le configurateur) ----- */
+  function shadeHex(hex, k) {
+    const n = parseInt(hex.replace('#', ''), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const f = (v) => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k));
+    return '#' + ((1 << 24) + (f(r) << 16) + (f(g) << 8) + f(b)).toString(16).slice(1);
+  }
+
+  function c3dLabels() {
+    return {
+      prefix: t('c3d.stepPrefix'),
+      sponge: [t('c3d.sponge1'), t('c3d.sponge2'), t('c3d.sponge3')],
+      topping: [t('c3d.topping1'), t('c3d.topping2'), t('c3d.topping3')],
+      cream: [t('c3d.cream1'), t('c3d.cream2'), t('c3d.cream3')],
+      frosting: t('c3d.frosting'),
+      rosettes: t('c3d.rosettes'),
+      berries: t('c3d.berries'),
+      puffs: t('c3d.puffs'),
+      topper: t('c3d.topper'),
+      sugar: t('c3d.sugar'),
+      done: t('c3d.done'),
+      pause: t('c3d.pause'),
+      play: t('c3d.play'),
+      spinOn: t('c3d.spinOn'),
+      spinOff: t('c3d.spinOff'),
+      speed1: t('c3d.speed'),
+      speed2: t('c3d.speed2'),
+      bag: t('c3d.bag'),
+      global: t('c3d.global')
+    };
+  }
+
+  var cake3d = null;
+
+  function flavorCream(id) {
+    const f = FLAVORS.find((x) => x.id === id) || FLAVORS[0];
+    return { base: f.colors[0], ridge: shadeHex(f.colors[0], 0.3), groove: shadeHex(f.colors[1], -0.15) };
+  }
+
+  function syncCake3D() {
+    if (!cake3d || !cake3d.ready) return;
+    cake3d.setConfig({
+      tiers: state.tiers,
+      flavors: state.flavors.slice(0, state.tiers).map(flavorCream),
+      topper: {
+        show: $('#f-occasion').value === 'anniversaire',
+        text: ($('#f-message').value || '').trim().slice(0, 24)
+      }
+    });
+  }
+
+  (function initCake3DView() {
+    const stage = document.getElementById('cake3d-stage');
+    const wrap = document.getElementById('cake3d-wrap');
+    if (!stage || !wrap) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((en) => en.isIntersecting)) return;
+      io.disconnect();
+      import('./cake3d.js')
+        .then((m) => m.initCake3D({ container: stage, labels: c3dLabels(), reduced }))
+        .then((api) => {
+          if (!api) {
+            wrap.classList.add('c3d-off');
+            return;
+          }
+          cake3d = api;
+          window.__cake3d = api;
+          wrap.classList.add('c3d-on');
+          api.setLabels(c3dLabels());
+          syncCake3D();
+          const vis = new IntersectionObserver((es) => {
+            api.setVisible(es.some((e) => e.isIntersecting));
+          }, { threshold: 0.05 });
+          vis.observe(stage);
+        })
+        .catch(() => wrap.classList.add('c3d-off'));
+    }, { threshold: 0.2 });
+    io.observe(wrap);
+    $('#f-occasion').addEventListener('change', syncCake3D);
+    $('#f-message').addEventListener('input', syncCake3D);
+  })();
+
   window.FabiolaPreview = {
     canvas: cakePreviewCanvas,
     dataUrl: drawCakePreview,
