@@ -401,7 +401,7 @@ export function initCake3D({ container, labels, reduced }) {
         return { mesh, yTarget, startY: yTarget + 4.2 };
       }
 
-      function createFallingToppings(count, yTarget, createItemFn, spreadRadius = CAKE_RADIUS * 0.82) {
+      function createFallingToppings(count, yTarget, createItemFn, spreadRadius = CAKE_RADIUS * 0.82, parent = cakeRoot) {
         const items = [];
         for (let i = 0; i < count; i++) {
           const angle = (i / count) * Math.PI * 2 + (i % 3) * 0.35;
@@ -412,7 +412,7 @@ export function initCake3D({ container, labels, reduced }) {
           mesh.position.set(Math.cos(angle) * r, startY, Math.sin(angle) * r);
           mesh.rotation.copy(targetRot);
           mesh.visible = false;
-          cakeRoot.add(mesh);
+          parent.add(mesh);
           items.push({ mesh, targetY: yTarget, startY, targetRot, delay: i * 0.042 });
         }
         return items;
@@ -429,20 +429,70 @@ export function initCake3D({ container, labels, reduced }) {
       const sliceTex = createStrawberrySliceTexture();
       const pistachioTex = createPistachioTexture();
       const chocTex = createChocolateTexture();
+      const kinderTex = createKinderTexture();
+      const vanillaMat = new THREE.MeshPhysicalMaterial({ color: 0xfffaf0, roughness: 0.45, clearcoat: 0.2 });
+      const otherMat = new THREE.MeshPhysicalMaterial({ color: 0xe9dcc8, roughness: 0.42, clearcoat: 0.2 });
+      const caramelMat = new THREE.MeshPhysicalMaterial({ color: 0xc9862e, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.08 });
 
-      const stage1Chunks = createFallingToppings(16, LAYER_H + 0.04, () => new THREE.Mesh(
-        new THREE.CylinderGeometry(0.13, 0.13, 0.05, 20),
-        new THREE.MeshPhysicalMaterial({ map: sliceTex, roughness: 0.35, clearcoat: 0.5 })
-      ));
-      const stage2Pistachios = createFallingToppings(24, LAYER_H * 2 + CREAM_H + 0.03, () => new THREE.Mesh(
-        new THREE.BoxGeometry(0.09, 0.05, 0.06),
-        new THREE.MeshStandardMaterial({ map: pistachioTex, roughness: 0.6 })
-      ));
-      const stage3ChocChunks = createFallingToppings(18, CAKE_TOP_Y + 0.04, () => new THREE.Mesh(
-        new THREE.BoxGeometry(0.16, 0.07, 0.11),
-        new THREE.MeshStandardMaterial({ map: chocTex, roughness: 0.42 })
-      ));
-      const chunkStages = [stage1Chunks, stage2Pistachios, stage3ChocChunks];
+      /* Garniture par saveur : ce qui tombe sur l'étage dépend du goût choisi */
+      const TOPPING_SPECS = {
+        fraise: { count: 16, make: () => new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 20), new THREE.MeshPhysicalMaterial({ map: sliceTex, roughness: 0.35, clearcoat: 0.5 })) },
+        pistache: { count: 24, make: () => new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.06), new THREE.MeshStandardMaterial({ map: pistachioTex, roughness: 0.6 })) },
+        chocolat: { count: 18, make: () => new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.11), new THREE.MeshStandardMaterial({ map: chocTex, roughness: 0.42 })) },
+        'kinder-bueno': { count: 14, make: () => new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.06, 0.07), new THREE.MeshStandardMaterial({ map: kinderTex, roughness: 0.35 })) },
+        caramel: { count: 14, make: () => new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 0.11), caramelMat) },
+        vanille: { count: 12, make: () => new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), vanillaMat) },
+        autre: { count: 12, make: () => new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), otherMat) }
+      };
+      const TOPPING_Y = [LAYER_H + 0.04, LAYER_H * 2 + CREAM_H + 0.03, CAKE_TOP_Y + 0.04];
+
+      function createKinderTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        const x = c.getContext('2d');
+        x.fillStyle = '#c08a4a';
+        x.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 500; i++) {
+          x.fillStyle = Math.random() > 0.5 ? 'rgba(122, 78, 45, 0.3)' : 'rgba(230, 190, 130, 0.3)';
+          x.globalAlpha = 0.4;
+          x.beginPath();
+          x.arc(Math.random() * 256, Math.random() * 256, Math.random() * 6 + 2, 0, Math.PI * 2);
+          x.fill();
+        }
+        x.globalAlpha = 1;
+        x.fillStyle = '#4a2d18';
+        x.fillRect(0, 0, 34, 256);
+        x.fillRect(222, 0, 34, 256);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      const toppingRoots = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
+      toppingRoots.forEach((g) => cakeRoot.add(g));
+      let builtFlavors = ['', '', ''];
+      let chunkItems = [[], [], []];
+
+      function buildToppings(i, flavorId) {
+        const root = toppingRoots[i];
+        while (root.children.length) {
+          const m = root.children.pop();
+          if (m.geometry) m.geometry.dispose();
+        }
+        const spec = TOPPING_SPECS[flavorId] || TOPPING_SPECS.autre;
+        chunkItems[i] = createFallingToppings(spec.count, TOPPING_Y[i], spec.make, CAKE_RADIUS * 0.82, root);
+        builtFlavors[i] = flavorId;
+      }
+
+      function clearToppings(i) {
+        const root = toppingRoots[i];
+        while (root.children.length) {
+          const m = root.children.pop();
+          if (m.geometry) m.geometry.dispose();
+        }
+        chunkItems[i] = [];
+        builtFlavors[i] = '';
+      }
 
       function createSpiralRibbon(yBase, colorHex, ridgeHex, grooveHex, maxRadius = CAKE_RADIUS * 0.92, turns = 4.0, tubeRadius = 0.115) {
         const points = [];
@@ -747,7 +797,7 @@ export function initCake3D({ container, labels, reduced }) {
       cakeRoot.add(sugarPoints);
 
       /* ---------- Configuration (étages, saveurs, topper) ---------- */
-      let cfg = { tiers: 1, flavors: [{ base: '#f2a0b5', ridge: '#ffc2d1', groove: '#d16b84' }], topper: { show: false, text: '' } };
+      let cfg = { tiers: 1, flavors: [{ id: 'fraise', base: '#f2a0b5', ridge: '#ffc2d1', groove: '#d16b84' }], topper: { show: false, text: '' } };
       let T = {};
       let L = labels;
 
@@ -799,7 +849,15 @@ export function initCake3D({ container, labels, reduced }) {
       }
 
       function applyConfig() {
-        const { topper: top } = cfg;
+        const { tiers, topper: top } = cfg;
+        for (let i = 0; i < 3; i++) {
+          if (i < tiers) {
+            const fid = cfg.flavors[Math.min(i, cfg.flavors.length - 1)].id;
+            if (builtFlavors[i] !== fid) buildToppings(i, fid);
+          } else if (builtFlavors[i]) {
+            clearToppings(i);
+          }
+        }
         spirals.forEach((sp, i) => setSpiralFlavor(sp, cfg.flavors[Math.min(i, cfg.flavors.length - 1)]));
         repositionDecor();
         drawTopper(top.show ? (top.text || 'Happy Birthday') : 'Happy Birthday');
@@ -840,7 +898,7 @@ export function initCake3D({ container, labels, reduced }) {
       function resetScene() {
         elapsed = 0;
         sponges.forEach((s) => { s.mesh.visible = false; s.mesh.position.y = s.startY; });
-        chunkStages.forEach((list) => list.forEach((it) => {
+        chunkItems.forEach((list) => list.forEach((it) => {
           it.mesh.visible = false;
           it.mesh.position.y = it.startY;
           it.mesh.rotation.copy(it.targetRot);
@@ -866,7 +924,7 @@ export function initCake3D({ container, labels, reduced }) {
 
       function applyTierVisibility() {
         sponges.forEach((s, i) => { if (i >= cfg.tiers) s.mesh.visible = false; });
-        chunkStages.forEach((list, i) => { if (i >= cfg.tiers) list.forEach((it) => { it.mesh.visible = false; }); });
+        chunkItems.forEach((list, i) => { if (i >= cfg.tiers) list.forEach((it) => { it.mesh.visible = false; }); });
         spirals.forEach((sp, i) => { if (i >= cfg.tiers) sp.mesh.visible = false; });
       }
 
@@ -910,7 +968,11 @@ export function initCake3D({ container, labels, reduced }) {
         if (!L || !L.sponge) return '';
         for (let i = 0; i < cfg.tiers; i++) {
           if (elapsed >= T.sponge[i][0] && elapsed <= T.sponge[i][1]) return L.sponge[i];
-          if (elapsed >= T.chunks[i][0] && elapsed <= T.chunks[i][1]) return L.topping[i];
+          if (elapsed >= T.chunks[i][0] && elapsed <= T.chunks[i][1]) {
+            const fid = cfg.flavors[Math.min(i, cfg.flavors.length - 1)].id;
+            const fname = (L.flavorNames && L.flavorNames[fid]) || '';
+            return L.toppingAny ? L.toppingAny.replace('{f}', fname) : (L.topping && L.topping[i]) || '';
+          }
           if (elapsed >= T.cream[i][0] && elapsed <= T.cream[i][1]) return L.cream[i];
         }
         if (elapsed >= T.frost[0] && elapsed <= T.frost[1]) return L.frosting;
@@ -961,7 +1023,7 @@ export function initCake3D({ container, labels, reduced }) {
 
         for (let i = 0; i < cfg.tiers; i++) {
           setSponge(sponges[i], T.sponge[i]);
-          setChunks(chunkStages[i], T.chunks[i]);
+          setChunks(chunkItems[i], T.chunks[i]);
         }
 
         const topY = topYFor(cfg.tiers);
@@ -1114,7 +1176,7 @@ export function initCake3D({ container, labels, reduced }) {
         finish() { elapsed = T.total; paused = false; syncButtons(); },
         setPaused(v) { paused = !!v; syncButtons(); },
         setVisible(v) { inView = !!v; if (v) clock.getDelta(); },
-        _debug: { get spongesVisible() { return sponges.filter((s) => s.mesh.visible).length; }, get topY() { return topYFor(cfg.tiers); }, get total() { return T.total; }, get elapsed() { return elapsed; } }
+        _debug: { get spongesVisible() { return sponges.filter((s) => s.mesh.visible).length; }, get toppings() { return builtFlavors.slice(); }, get topY() { return topYFor(cfg.tiers); }, get total() { return T.total; }, get elapsed() { return elapsed; } }
       };
       return api;
     })

@@ -1008,7 +1008,8 @@
     return {
       prefix: t('c3d.stepPrefix'),
       sponge: [t('c3d.sponge1'), t('c3d.sponge2'), t('c3d.sponge3')],
-      topping: [t('c3d.topping1'), t('c3d.topping2'), t('c3d.topping3')],
+      toppingAny: t('c3d.toppingAny'),
+      flavorNames: FLAVORS.reduce((acc, f) => { acc[f.id] = t('flavor.' + f.id); return acc; }, {}),
       cream: [t('c3d.cream1'), t('c3d.cream2'), t('c3d.cream3')],
       frosting: t('c3d.frosting'),
       rosettes: t('c3d.rosettes'),
@@ -1032,7 +1033,7 @@
 
   function flavorCream(id) {
     const f = FLAVORS.find((x) => x.id === id) || FLAVORS[0];
-    return { base: f.colors[0], ridge: shadeHex(f.colors[0], 0.3), groove: shadeHex(f.colors[1], -0.15) };
+    return { id: f.id, base: f.colors[0], ridge: shadeHex(f.colors[0], 0.3), groove: shadeHex(f.colors[1], -0.15) };
   }
 
   function syncCake3D() {
@@ -1055,7 +1056,7 @@
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((en) => en.isIntersecting)) return;
       io.disconnect();
-      import('./cake3d.js')
+      import('./cake3d.js?v=2')
         .then((m) => m.initCake3D({ container: stage, labels: c3dLabels(), reduced }))
         .then((api) => {
           if (!api) {
