@@ -1106,3 +1106,6 @@ a.pay-method:hover { transform: translateY(-2px); border-color: var(--gold); }
 }
 
 .back-home:hover { color: var(--gold); border-color: var(--gold); }
+
+.footer-credit { margin-top: 8px; font-size: 11px; opacity: 0.55; }
+.footer-credit a { color: inherit; text-decoration: underline; }

@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=12">
   <link rel="stylesheet" href="css/cinema.css?v=3">
   <script>
   history.scrollRestoration = 'manual';
@@ -41,7 +41,7 @@
   <section class="cinema" id="accueil"
            data-img-cake="images/gallery/photo-04.jpg"
            data-img-detail="images/gallery/photo-13.jpg"
-           data-model="models/cake.glb"
+           data-model="models/cake-strawberry.glb"
            aria-label="Fabiola Cakes — gâteaux sur mesure à Luxembourg">
     <div class="cinema-sticky">
       <div class="cin-bg" aria-hidden="true"></div>
@@ -336,6 +336,7 @@
 
   <footer class="footer">
     <p>© <span id="year"></span> Fabiola Lleshi — <span data-i18n="footer.tag">Préparation de gâteaux · Luxembourg</span></p>
+    <p class="footer-credit">Modèle 3D : <a href="https://sketchfab.com/3d-models/strawberry-cake-custom-edible-image-rajshahi-065f645de90241c5b45c3c62fef40f48" rel="noopener">Strawberry Cake</a> par mohammadalaminsheikh · <a href="http://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></p>
   </footer>
 
   <div class="lightbox" id="lightbox" hidden>
@@ -357,7 +358,7 @@
     }
   }
   </script>
-  <script type="module" src="js/cinema3d.js?v=2"></script>
+  <script type="module" src="js/cinema3d.js?v=3"></script>
   <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
