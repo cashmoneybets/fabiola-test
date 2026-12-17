@@ -47,6 +47,10 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
 
       const group = new THREE.Group();
       glScene.add(group);
+      const group2 = new THREE.Group();
+      group2.visible = false;
+      glScene.add(group2);
+      let model2ready = false;
 
       const draco = new DRACOLoader();
       draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
@@ -90,6 +94,38 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
           ready = true;
           window.clearTimeout(failTimer);
           resize();
+
+          /* Second gâteau : remplace le premier pendant le zoom détail */
+          if (sceneEl.dataset.model2) {
+            loader.load(
+              sceneEl.dataset.model2,
+              (gltf2) => {
+                const m2 = gltf2.scene;
+                m2.traverse((obj) => {
+                  if (obj.isMesh && obj.material) {
+                    const mm = obj.material;
+                    mm.envMapIntensity = 0.7;
+                    if (mm.roughness !== undefined && mm.roughness > 0.85) mm.roughness = 0.5;
+                    if (mm.metalness !== undefined && mm.metalness > 0.5) mm.metalness = 0.1;
+                  }
+                });
+                const b2 = new THREE.Box3().setFromObject(m2);
+                const s2 = b2.getSize(new THREE.Vector3());
+                const c2 = b2.getCenter(new THREE.Vector3());
+                const k = 2.3 / Math.max(s2.y, 0.001);
+                m2.scale.setScalar(k);
+                m2.position.x -= c2.x * k;
+                m2.position.z -= c2.z * k;
+                m2.position.y -= b2.min.y * k;
+                group2.add(m2);
+                model2ready = true;
+                const detailEl = sceneEl.querySelector('.cin-detail');
+                if (detailEl) detailEl.style.display = 'none';
+              },
+              undefined,
+              () => { /* la photo détail reste en secours */ }
+            );
+          }
         },
         undefined,
         () => { teardown(); }
@@ -130,6 +166,17 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
 
         group.rotation.y = t * 0.00042 + (px / 100) * Math.PI * 1.7 + (c.mx || 0) * 0.1;
         group.rotation.x = THREE.MathUtils.clamp((c.my || 0) * 0.06, -0.09, 0.09);
+
+        /* Swap de gâteau pendant le zoom détail (caméra proche = coupure invisible) */
+        const inZoom = model2ready && px > 74 && px < 92;
+        group2.visible = inZoom;
+        group.visible = !inZoom;
+        if (inZoom) {
+          group2.rotation.y = group.rotation.y;
+          group2.rotation.x = group.rotation.x;
+          const pop = Math.min((px - 74) / 4, (92 - px) / 3, 1);
+          group2.scale.setScalar(0.88 + 0.12 * pop);
+        }
 
         camZ += (seg(px, [[0, 4.8], [20, 3.9], [55, 4.0], [72, 2.7], [86, 2.3], [100, 5.4]]) - camZ) * 0.08;
         camera.position.set((c.mx || 0) * 0.35, 1.15 - (c.my || 0) * 0.2, camZ);
