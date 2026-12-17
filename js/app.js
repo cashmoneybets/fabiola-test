@@ -476,7 +476,39 @@
     if ($('#f-date') && $('#f-date').value) lines.push(`📅 ${t('wa.date')} : ${$('#f-date').value}`);
     if ($('#f-name') && $('#f-name').value) lines.push(`🙋 ${t('wa.name')} : ${$('#f-name').value}`);
     if (state.photo) lines.push('', t('wa.photo'));
+    const calUrl = buildCalLink();
+    if (calUrl) lines.push('', `🗓️ ${t('wa.calendar')} : ${calUrl}`);
     $('#wa-btn').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
+  function buildCalLink() {
+    const dateInput = $('#f-date');
+    const date = dateInput && dateInput.value;
+    if (!date) return null;
+    const pad = (n) => String(n).padStart(2, '0');
+    const d = new Date(date + 'T12:00:00');
+    const next = new Date(d);
+    next.setDate(next.getDate() + 1);
+    const day = (x) => `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}`;
+    const occasion = $('#f-occasion') && $('#f-occasion').value ? t('occ.' + $('#f-occasion').value) : '';
+    const name = $('#f-name') && $('#f-name').value ? ` — ${$('#f-name').value}` : '';
+    const title = `🎂 Gâteau${name}${occasion ? ' · ' + occasion : ''}`;
+    const flavorsText = state.flavors
+      .slice(0, state.tiers)
+      .map((f, i) => state.tiers > 1 ? `${i + 1}: ${flavorLabel(f, i)}` : flavorLabel(f, i))
+      .join(' · ');
+    const details = [
+      `${t('tier.' + state.tiers)} · ${flavorsText}`,
+      $('#f-message') && $('#f-message').value ? $('#f-message').value : '',
+      `WhatsApp : +${WA_NUMBER}`
+    ].filter(Boolean).join('\n');
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: title,
+      dates: `${day(d)}/${day(next)}`,
+      details
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
   }
 
   function initPlacement() {
@@ -1003,7 +1035,8 @@
             `Message : ${$('#f-message').value ? `« ${$('#f-message').value} » (${t('place.' + state.placement)})` : '—'}`,
             `Date souhaitée : ${$('#f-date').value || '—'}`,
             `Photo de référence : ${state.photo ? 'oui, envoyée dans WhatsApp' : 'non'}`,
-            typeof state.model === 'number' ? `Modèle (lien) : ${new URL(MODELS[state.model], location.href).href}` : ''
+            typeof state.model === 'number' ? `Modèle (lien) : ${new URL(MODELS[state.model], location.href).href}` : '',
+            buildCalLink() ? `Calendrier : ${buildCalLink()}` : ''
           ].filter(Boolean).join('\n')
         }),
         keepalive: true

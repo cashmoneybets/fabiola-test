@@ -1466,3 +1466,9 @@ a.pay-method:hover { transform: translateY(-2px); border-color: var(--gold); }
 .pay-chip svg{flex:0 0 auto}
 .pay-chip i{font-style:normal;font-weight:600}
 .pay-chip em{font-style:normal;font-size:.68rem;color:#8d8271;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:1px 7px}
+.contact-ico svg{display:block}
+.footer-payments{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.fp-label{font-size:.78rem;color:#9a8f7d}
+.fp-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e6ddc8;font-size:.78rem;font-weight:600}
+.fp-chip svg{opacity:.9}
+.fp-wero{background:#fff;color:#0d0d12;border-color:#fff;font-weight:800;letter-spacing:-.02em}

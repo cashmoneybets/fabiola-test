@@ -101,6 +101,7 @@ const I18N = {
     'wa.photoRef': 'photo',
     'wa.placement': 'Emplacement',
     'wa.photo': "📷 J'ajoute ma photo de référence dans le prochain message",
+    'wa.calendar': 'Ajouter au calendrier',
     'wa.none': '—',
     'price.kicker': 'Tarifs',
     'price.title': 'Combien ça coûte ?',
@@ -168,7 +169,8 @@ const I18N = {
     'contact.whatsapp': 'WhatsApp',
     'contact.where': 'Où ?',
     'contact.city': 'Luxembourg',
-    'footer.tag': 'Préparation de gâteaux · Luxembourg'
+    'footer.tag': 'Préparation de gâteaux · Luxembourg',
+    'footer.pay': 'Acompte par'
   },
   en: {
     'hero.over': 'Cake designer',
@@ -272,6 +274,7 @@ const I18N = {
     'wa.photoRef': 'photo',
     'wa.placement': 'Placement',
     'wa.photo': "📷 I'll send my reference photo in the next message",
+    'wa.calendar': 'Add to calendar',
     'wa.none': '—',
     'price.kicker': 'Pricing',
     'price.title': 'How much does it cost?',
@@ -339,7 +342,8 @@ const I18N = {
     'contact.whatsapp': 'WhatsApp',
     'contact.where': 'Where?',
     'contact.city': 'Luxembourg',
-    'footer.tag': 'Cake designer · Luxembourg'
+    'footer.tag': 'Cake designer · Luxembourg',
+    'footer.pay': 'Deposit via'
   },
   de: {
     'hero.over': 'Tortenatelier',
@@ -444,6 +448,7 @@ const I18N = {
     'wa.placement': 'Platzierung',
     'wa.photo': '📷 Ich schicke mein Referenzfoto in der nächsten Nachricht',
     'wa.none': '—',
+    'wa.calendar': 'Zum Kalender hinzufügen',
     'price.kicker': 'Preise',
     'price.title': 'Wie viel kostet es?',
     'price.desc': 'Klare Preise, je nach Anzahl der Etagen und Stücke. Das endgültige Angebot wird per WhatsApp bestätigt.',
@@ -510,7 +515,8 @@ const I18N = {
     'contact.whatsapp': 'WhatsApp',
     'contact.where': 'Wo?',
     'contact.city': 'Luxemburg',
-    'footer.tag': 'Tortenatelier · Luxemburg'
+    'footer.tag': 'Tortenatelier · Luxemburg',
+    'footer.pay': 'Anzahlung via'
   },
   lb: {
     'hero.over': 'Kuchendesign',
@@ -615,6 +621,7 @@ const I18N = {
     'wa.placement': 'Plaz',
     'wa.photo': '📷 Ech schécken mäi Referenzfoto am nächsten Message',
     'wa.none': '—',
+    'wa.calendar': 'An de Kalender setzen',
     'price.kicker': 'Präis',
     'price.title': 'Wivill kascht et?',
     'price.desc': 'Kloar Präis, jee no Zuel vun de Stäck a Stécker. Dé endgülteg Offer gëtt iwwer WhatsApp bestätegt.',
@@ -675,6 +682,7 @@ const I18N = {
     'contact.whatsapp': 'WhatsApp',
     'contact.where': 'Wou?',
     'contact.city': 'Lëtzebuerg',
-    'footer.tag': 'Kuchendesign · Lëtzebuerg'
+    'footer.tag': 'Kuchendesign · Lëtzebuerg',
+    'footer.pay': 'Arront via'
   }
 };
