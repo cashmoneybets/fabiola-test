@@ -123,27 +123,35 @@
     renderPreview();
   }
 
-  const PREVIEW_W = { 1: [248], 2: [248, 176], 3: [248, 170, 108] };
-  const PREVIEW_H = { 1: [66], 2: [66, 58], 3: [66, 58, 48] };
+  const PREVIEW_W = { 1: [222], 2: [240, 184], 3: [254, 204, 154] };
+  const PREVIEW_H = { 1: [112], 2: [84, 78], 3: [70, 66, 62] };
 
   function renderPreview() {
     const preview = $('#cake-preview');
     const wv = PREVIEW_W[state.tiers];
     const hv = PREVIEW_H[state.tiers];
-    const ordered = state.flavors.slice(0, state.tiers).slice().reverse();
+    const ordered = state.flavors.slice(0, state.tiers);
 
-    /* Construction de haut en bas dans le DOM ; délai d'apparition : étage du bas d'abord */
+    /* Construction de haut en bas dans le DOM ; apparition : étage du bas d'abord */
     let html = '';
     if (state.tiers > 1) {
       html += `<div class="tier-heart" style="animation-delay:${state.tiers * 130}ms">♥</div>`;
     }
-    for (let i = state.tiers - 1; i >= 0; i--) {
-      const f = ordered[i];
-      const label = state.tiers > 1 ? `${t('tier.word')} ${state.tiers - i}` : '';
-      const src = tierCanvas(f, wv[i], hv[i], label, i);
-      html += `<img class="tier-layer" alt="" style="animation-delay:${(state.tiers - 1 - i) * 130}ms" src="${src}">`;
+    for (let j = state.tiers - 1; j >= 0; j--) {
+      const f = FLAVORS.find((x) => x.id === ordered[j]) || FLAVORS[0];
+      const delay = j * 130;
+      html += `<div class="pv-tier" role="img" aria-label="${escapeHtml(t('flavor.' + f.id))}" style="width:${wv[j]}px;height:${hv[j]}px;animation-delay:${delay}ms;background-color:${f.colors[1]};background-image:linear-gradient(180deg,${f.colors[0]} 0%,${f.colors[1]} 78%)"></div>`;
     }
     html += '<div class="cake-plate" aria-hidden="true"></div>';
+    const chips = ordered
+      .map((id, i) => {
+        const f = FLAVORS.find((x) => x.id === id) || FLAVORS[0];
+        const name = t('flavor.' + f.id);
+        const lbl = state.tiers > 1 ? `${t('tier.pos' + (i + 1))} : ${name}` : name;
+        return `<span><i style="background:linear-gradient(150deg,${f.colors[0]},${f.colors[1]})"></i>${escapeHtml(lbl)}</span>`;
+      })
+      .join('');
+    html += `<div class="pv-flavors">${chips}</div>`;
     preview.innerHTML = html;
     preview.classList.remove('building');
     void preview.offsetWidth;
@@ -581,35 +589,6 @@
       ctx.fillText(label, cx, y + h / 2 + 12);
       ctx.shadowBlur = 0;
     }
-  }
-
-  const TIER_IMG_CACHE = {};
-
-  function tierCanvas(flavorId, w, h, label, seed) {
-    const key = [flavorId, w, h, label, seed].join('|');
-    if (TIER_IMG_CACHE[key]) return TIER_IMG_CACHE[key];
-    const flavor = FLAVORS.find((x) => x.id === flavorId) || FLAVORS[0];
-    const pad = 6;
-    const c = document.createElement('canvas');
-    c.width = w + pad * 2;
-    c.height = h + pad * 2 + 8;
-    const x = c.getContext('2d');
-    const o = {
-      cx: c.width / 2, y: pad + 8, w, h,
-      c1: flavor.colors[0], c2: flavor.colors[1],
-      flavorId,
-      capCol: mixHex(flavor.colors[0], 0.28),
-      capH: Math.max(6, h * 0.14),
-      dripSeed: seed, label
-    };
-    /* ombre au sol douce */
-    x.fillStyle = 'rgba(0,0,0,0.35)';
-    x.beginPath();
-    x.ellipse(c.width / 2, c.height - 4, w / 2 - 6, 5, 0, 0, Math.PI * 2);
-    x.fill();
-    drawTier(x, o);
-    TIER_IMG_CACHE[key] = c.toDataURL('image/png');
-    return TIER_IMG_CACHE[key];
   }
 
   function cakePreviewCanvas(recapLines) {
