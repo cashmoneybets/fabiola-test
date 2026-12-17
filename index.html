@@ -361,8 +361,14 @@
   <script type="module" src="js/cinema3d.js?v=3"></script>
   <script>
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=1').catch(() => {});
+    window.addEventListener('load', async () => {
+      try {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs
+          .filter((r) => !r.active || !r.active.scriptURL.includes('fabiola-test'))
+          .map((r) => r.unregister()));
+      } catch (e) { /* noop */ }
+      navigator.serviceWorker.register('sw.js?v=2').catch(() => {});
     });
   }
   </script>

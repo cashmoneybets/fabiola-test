@@ -1,4 +1,4 @@
-const CACHE = 'fabiola-runtime-v1';
+const CACHE = 'fabiola-test-v2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -23,7 +23,7 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith((async () => {
     try {
-      const fresh = await fetch(req);
+      const fresh = await fetch(req, { cache: 'no-cache' });
       const cache = await caches.open(CACHE);
       cache.put(req, fresh.clone());
       return fresh;
