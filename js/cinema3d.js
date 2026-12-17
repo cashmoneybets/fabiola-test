@@ -1,8 +1,8 @@
 /* Fabiola Cakes — héros 3D : gâteau GLB piloté par la timeline cinéma (window.__cinCine) */
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as THREE from './vendor/three.module.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { DRACOLoader } from './vendor/DRACOLoader.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const sceneEl = document.getElementById('accueil');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

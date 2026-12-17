@@ -22,10 +22,10 @@
   window.addEventListener('unhandledrejection', (e) => log('PROMISE: ' + ((e.reason && e.reason.message) || e.reason), 'err'));
 </script>
 <script type="module">
-  import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-  import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-  import { DRACOLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/DRACOLoader.js';
-  import { RoomEnvironment } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
+  import * as THREE from 'js/vendor/three.module.js';
+  import { GLTFLoader } from 'js/vendor/GLTFLoader.js';
+  import { DRACOLoader } from 'js/vendor/DRACOLoader.js';
+  import { RoomEnvironment } from 'js/vendor/RoomEnvironment.js';
   log('✓ three.js r' + THREE.REVISION + ' chargé', 'ok');
 
   let ok = false;
