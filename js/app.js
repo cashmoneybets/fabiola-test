@@ -123,9 +123,31 @@
     renderPreview();
   }
 
+  const PREVIEW_W = { 1: [248], 2: [248, 176], 3: [248, 170, 108] };
+  const PREVIEW_H = { 1: [66], 2: [66, 58], 3: [66, 58, 48] };
+
   function renderPreview() {
     const preview = $('#cake-preview');
-    preview.innerHTML = `<img class="cake-preview-img" alt="${t('preview.hintPicked')}" src="${drawCakePreview()}">`;
+    const wv = PREVIEW_W[state.tiers];
+    const hv = PREVIEW_H[state.tiers];
+    const ordered = state.flavors.slice(0, state.tiers).slice().reverse();
+
+    /* Construction de haut en bas dans le DOM ; délai d'apparition : étage du bas d'abord */
+    let html = '';
+    if (state.tiers > 1) {
+      html += `<div class="tier-heart" style="animation-delay:${state.tiers * 130}ms">♥</div>`;
+    }
+    for (let i = state.tiers - 1; i >= 0; i--) {
+      const f = ordered[i];
+      const label = state.tiers > 1 ? `${t('tier.word')} ${state.tiers - i}` : '';
+      const src = tierCanvas(f, wv[i], hv[i], label, i);
+      html += `<img class="tier-layer" alt="" style="animation-delay:${(state.tiers - 1 - i) * 130}ms" src="${src}">`;
+    }
+    html += '<div class="cake-plate" aria-hidden="true"></div>';
+    preview.innerHTML = html;
+    preview.classList.remove('building');
+    void preview.offsetWidth;
+    preview.classList.add('building');
     $('#preview-hint').textContent = t('preview.hintPicked');
   }
 
@@ -308,26 +330,38 @@
     return price;
   }
 
+  let lastVals = { price: 1, deposit: 0.3, balance: 0.7 };
+  let priceRaf = 0;
+
   function updatePriceEstimate() {
     const price = estimatePrice();
-    const deposit = Math.round(price * 0.3 * 100) / 100;
+    const deposit = Math.round(price * 30) / 100;
     const balance = Math.round((price - deposit) * 100) / 100;
     const fmt = (n) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace('.', ',')} €`);
-    const from = `${t('price.fromWord')} ${fmt(price)}`;
     const pv = $('#pe-value');
     if (!pv) return;
-    pv.textContent = from;
-    $('#pe-deposit').textContent = fmt(deposit);
-    $('#pe-balance').textContent = fmt(balance);
-    const lb = $('#lb-price');
-    if (lb) {
-      if (lb.textContent !== from) {
-        lb.textContent = from;
-        lb.classList.remove('bump');
-        void lb.offsetWidth;
-        lb.classList.add('bump');
-      }
+    cancelAnimationFrame(priceRaf);
+    const from = { ...lastVals };
+    const to = { price, deposit, balance };
+    const t0 = performance.now();
+    const dur = 850;
+    const fromWord = t('price.fromWord');
+    function frame(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      const vp = from.price + (to.price - from.price) * e;
+      const vd = from.deposit + (to.deposit - from.deposit) * e;
+      const vb = from.balance + (to.balance - from.balance) * e;
+      const txt = `${fromWord} ${fmt(Math.round(vp))}`;
+      pv.textContent = txt;
+      const lb = $('#lb-price');
+      if (lb) lb.textContent = txt;
+      $('#pe-deposit').textContent = fmt(vd);
+      $('#pe-balance').textContent = fmt(vb);
+      if (p < 1) priceRaf = requestAnimationFrame(frame);
+      else lastVals = to;
     }
+    priceRaf = requestAnimationFrame(frame);
   }
 
   function renderSummary() {
@@ -489,6 +523,95 @@
     return `rgb(${m(r)},${m(g)},${m(b)})`;
   }
 
+  function drawTier(ctx, o) {
+    const { cx, y, w, h, c1, c2, flavorId, capCol, capH, dripSeed, label } = o;
+
+    /* Corps : dégradé vertical de la saveur */
+    const vg = ctx.createLinearGradient(0, y, 0, y + h);
+    vg.addColorStop(0, c1);
+    vg.addColorStop(1, c2);
+    ctx.fillStyle = vg;
+    roundRect(ctx, cx - w / 2, y, w, h, 9);
+    ctx.fill();
+
+    /* Ombrage cylindrique : bords sombres, centre lumineux */
+    ctx.save();
+    roundRect(ctx, cx - w / 2, y, w, h, 9);
+    ctx.clip();
+    const hg = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
+    hg.addColorStop(0, 'rgba(15,8,4,0.5)');
+    hg.addColorStop(0.16, 'rgba(15,8,4,0)');
+    hg.addColorStop(0.42, 'rgba(255,255,255,0.14)');
+    hg.addColorStop(0.55, 'rgba(255,255,255,0.03)');
+    hg.addColorStop(0.86, 'rgba(15,8,4,0.08)');
+    hg.addColorStop(1, 'rgba(15,8,4,0.55)');
+    ctx.fillStyle = hg;
+    ctx.fillRect(cx - w / 2, y, w, h);
+    drawFlavorDeco(ctx, flavorId, cx, y, w, h);
+    ctx.restore();
+
+    /* Glaçage : calotte claire + coulures arrondies sur le bord */
+    ctx.fillStyle = capCol;
+    ctx.beginPath();
+    ctx.ellipse(cx, y + 7, w / 2 - 2, capH, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const capG = ctx.createLinearGradient(0, y, 0, y + 16);
+    capG.addColorStop(0, mixHex(c1, 0.4));
+    capG.addColorStop(1, capCol);
+    ctx.fillStyle = capG;
+    const drips = 4 + (dripSeed % 2);
+    for (let k = 0; k < drips; k++) {
+      const dx = cx - w / 2 + 14 + (k + 0.5) * (w - 28) / drips;
+      const dl = capH + 2 + ((k * 13 + dripSeed * 7) % 12);
+      ctx.beginPath();
+      ctx.ellipse(dx, y + 8 + dl / 2, 5.5, dl / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(cx - w * 0.18, y + 4, w * 0.12, 2.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (label) {
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.font = '600 14px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0,0,0,0.5)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(label, cx, y + h / 2 + 12);
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  const TIER_IMG_CACHE = {};
+
+  function tierCanvas(flavorId, w, h, label, seed) {
+    const key = [flavorId, w, h, label, seed].join('|');
+    if (TIER_IMG_CACHE[key]) return TIER_IMG_CACHE[key];
+    const flavor = FLAVORS.find((x) => x.id === flavorId) || FLAVORS[0];
+    const pad = 6;
+    const c = document.createElement('canvas');
+    c.width = w + pad * 2;
+    c.height = h + pad * 2 + 8;
+    const x = c.getContext('2d');
+    const o = {
+      cx: c.width / 2, y: pad + 8, w, h,
+      c1: flavor.colors[0], c2: flavor.colors[1],
+      flavorId,
+      capCol: mixHex(flavor.colors[0], 0.28),
+      capH: Math.max(6, h * 0.14),
+      dripSeed: seed, label
+    };
+    /* ombre au sol douce */
+    x.fillStyle = 'rgba(0,0,0,0.35)';
+    x.beginPath();
+    x.ellipse(c.width / 2, c.height - 4, w / 2 - 6, 5, 0, 0, Math.PI * 2);
+    x.fill();
+    drawTier(x, o);
+    TIER_IMG_CACHE[key] = c.toDataURL('image/png');
+    return TIER_IMG_CACHE[key];
+  }
+
   function cakePreviewCanvas(recapLines) {
     const isRecap = Array.isArray(recapLines) && recapLines.length;
     const canvas = document.createElement('canvas');
@@ -561,61 +684,15 @@
         ctx.fill();
       }
 
-      /* Corps : dégradé vertical de la saveur */
-      const vg = ctx.createLinearGradient(0, y, 0, y + h);
-      vg.addColorStop(0, c1);
-      vg.addColorStop(1, c2);
-      ctx.fillStyle = vg;
-      roundRect(ctx, cx - w / 2, y, w, h, 9);
-      ctx.fill();
-
-      /* Ombrage cylindrique : bords sombres, centre lumineux */
-      ctx.save();
-      roundRect(ctx, cx - w / 2, y, w, h, 9);
-      ctx.clip();
-      const hg = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
-      hg.addColorStop(0, 'rgba(15,8,4,0.5)');
-      hg.addColorStop(0.16, 'rgba(15,8,4,0)');
-      hg.addColorStop(0.42, 'rgba(255,255,255,0.14)');
-      hg.addColorStop(0.55, 'rgba(255,255,255,0.03)');
-      hg.addColorStop(0.86, 'rgba(15,8,4,0.08)');
-      hg.addColorStop(1, 'rgba(15,8,4,0.55)');
-      ctx.fillStyle = hg;
-      ctx.fillRect(cx - w / 2, y, w, h);
-      drawFlavorDeco(ctx, flavor.id, cx, y, w, h);
-      ctx.restore();
-
-      /* Glaçage : calotte claire + coulures arrondies sur le bord */
-      ctx.fillStyle = capCol;
-      ctx.beginPath();
-      ctx.ellipse(cx, y + 7, w / 2 - 2, capH, 0, 0, Math.PI * 2);
-      ctx.fill();
-      const capG = ctx.createLinearGradient(0, y, 0, y + 16);
-      capG.addColorStop(0, mixHex(c1, 0.4));
-      capG.addColorStop(1, capCol);
-      ctx.fillStyle = capG;
-      const drips = 4 + (i % 2);
-      for (let k = 0; k < drips; k++) {
-        const dx = cx - w / 2 + 14 + (k + 0.5) * (w - 28) / drips;
-        const dl = capH + 2 + ((k * 13 + i * 7) % 12);
-        ctx.beginPath();
-        ctx.ellipse(dx, y + 8 + dl / 2, 5.5, dl / 2, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = 'rgba(255,255,255,0.3)';
-      ctx.beginPath();
-      ctx.ellipse(cx - w * 0.18, y + 4, w * 0.12, 2.6, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (state.tiers > 1) {
-        ctx.fillStyle = 'rgba(255,255,255,0.88)';
-        ctx.font = '600 14px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.shadowColor = 'rgba(0,0,0,0.5)';
-        ctx.shadowBlur = 4;
-        ctx.fillText(`${t('tier.word')} ${state.tiers - i}`, cx, y + h / 2 + 12);
-        ctx.shadowBlur = 0;
-      }
+      drawTier(ctx, {
+        cx, y, w, h,
+        c1, c2,
+        flavorId: flavor.id,
+        capCol,
+        capH,
+        dripSeed: i,
+        label: state.tiers > 1 ? `${t('tier.word')} ${state.tiers - i}` : ''
+      });
     });
 
     /* Reflet doré sur le plateau */
