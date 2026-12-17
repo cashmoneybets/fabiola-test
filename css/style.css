@@ -1437,3 +1437,10 @@ a.pay-method:hover { transform: translateY(-2px); border-color: var(--gold); }
   .config-step[data-step="6"]{grid-column:1;grid-row:7}
   .live-panel{grid-column:2;grid-row:2/span 7;position:sticky;top:18px;align-self:start}
 }
+
+/* Visibilite renforcee du panneau live */
+.live-panel{border:1px solid rgba(212,175,55,.5);box-shadow:0 0 44px rgba(212,175,55,.14),inset 0 1px 0 rgba(255,240,200,.12)}
+.live-panel h4{display:flex;align-items:center;justify-content:center;gap:9px;font-size:1.35rem;letter-spacing:.02em}
+.lp-dot{width:9px;height:9px;border-radius:50%;background:#e8b91f;box-shadow:0 0 10px 2px rgba(232,185,31,.7);flex:0 0 auto;animation:lpPulse 1.8s ease-in-out infinite}
+@keyframes lpPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.72)}}
+@media (prefers-reduced-motion:reduce){.lp-dot{animation:none}}
