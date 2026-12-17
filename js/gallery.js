@@ -31,14 +31,17 @@
 
   const revealObserver = new IntersectionObserver(
     (entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add('in');
-          revealObserver.unobserve(e.target);
-        }
+      const appearing = entries.filter((e) => e.isIntersecting);
+      appearing.forEach((e, k) => {
+        e.target.style.transitionDelay = `${Math.min(k * 60, 420)}ms`;
+        e.target.classList.add('in');
+        revealObserver.unobserve(e.target);
+        e.target.addEventListener('transitionend', () => {
+          e.target.style.transitionDelay = '';
+        }, { once: true });
       });
     },
-    { threshold: 0.15 }
+    { threshold: 0.12 }
   );
 
   function initGallery() {
@@ -59,7 +62,12 @@
         openLightbox(Number(item.dataset.i));
       }
     });
-    $$('.gallery-item.reveal').forEach((el) => revealObserver.observe(el));
+    $$('.reveal').forEach((el) => revealObserver.observe(el));
+    $$('.gallery-item img').forEach((img) => {
+      const show = () => img.classList.add('img-in');
+      if (img.complete && img.naturalWidth) show();
+      else img.addEventListener('load', show, { once: true });
+    });
   }
 
   let lbIndex = 0;
