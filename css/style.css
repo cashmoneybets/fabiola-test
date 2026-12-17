@@ -1444,3 +1444,25 @@ a.pay-method:hover { transform: translateY(-2px); border-color: var(--gold); }
 .lp-dot{width:9px;height:9px;border-radius:50%;background:#e8b91f;box-shadow:0 0 10px 2px rgba(232,185,31,.7);flex:0 0 auto;animation:lpPulse 1.8s ease-in-out infinite}
 @keyframes lpPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.72)}}
 @media (prefers-reduced-motion:reduce){.lp-dot{animation:none}}
+
+/* ===== Carte paiement Wero ===== */
+.wero-card{margin-top:18px;max-width:420px;margin-inline:auto;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(212,175,55,.06)),#14100b;border:1px solid rgba(212,175,55,.35);border-radius:18px;padding:18px 18px 16px;text-align:left;box-shadow:inset 0 1px 0 rgba(255,240,200,.12)}
+.wero-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.wero-badge{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#0d0d12;font-weight:800;font-size:1.02rem;letter-spacing:-.02em;border-radius:10px;padding:5px 13px;box-shadow:0 2px 10px rgba(255,255,255,.15)}
+.wero-head h4{margin:0;font-family:var(--serif,serif);font-size:1.08rem;color:#e9dcbd}
+.wero-amount{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;padding:10px 12px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.3);border-radius:12px}
+.wero-amount span{font-size:.82rem;color:var(--muted,#9a8f7d)}
+.wero-amount b{font-size:1.25rem;color:#e8b91f;font-variant-numeric:tabular-nums}
+.wero-desc{margin:0 0 12px;font-size:.85rem;line-height:1.5;color:var(--muted,#9a8f7d)}
+.wero-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wero-phone{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.02rem;color:#f1e6cd;letter-spacing:.02em}
+.wero-copy{margin-left:auto;background:linear-gradient(140deg,rgba(212,175,55,.25),rgba(212,175,55,.1));border:1px solid rgba(212,175,55,.45);color:#e9dcbd;border-radius:10px;padding:8px 14px;font-size:.85rem;cursor:pointer;transition:transform .15s ease,background .2s ease}
+.wero-copy:active{transform:scale(.96)}
+.wero-copy.copied{background:rgba(76,175,80,.2);border-color:rgba(102,187,106,.5);color:#9fd8a2}
+@media (prefers-reduced-motion:reduce){.wero-copy{transition:none}}
+.wero-soon{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid rgba(212,175,55,.18)}
+.wero-soon-label{font-size:.78rem;color:var(--muted,#9a8f7d)}
+.pay-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cfc6b2;font-size:.78rem;opacity:.62}
+.pay-chip svg{flex:0 0 auto}
+.pay-chip i{font-style:normal;font-weight:600}
+.pay-chip em{font-style:normal;font-size:.68rem;color:#8d8271;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:1px 7px}
