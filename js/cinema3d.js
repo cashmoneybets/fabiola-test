@@ -57,7 +57,7 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
       glScene.add(group);
 
       const draco = new DRACOLoader();
-      draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+      draco.setDecoderPath('js/vendor/draco/');
       const loader = new GLTFLoader();
       loader.setDRACOLoader(draco);
 
