@@ -296,6 +296,20 @@
     return t('flavor.' + id);
   }
 
+  const TIER_PRICES = { 1: 55, 2: 130, 3: 200 };
+
+  function updatePriceEstimate() {
+    const price = TIER_PRICES[state.tiers] || 55;
+    const deposit = Math.round(price * 0.3 * 100) / 100;
+    const balance = Math.round((price - deposit) * 100) / 100;
+    const fmt = (n) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace('.', ',')} €`);
+    const pv = $('#pe-value');
+    if (!pv) return;
+    pv.textContent = `${t('price.fromWord')} ${fmt(price)}`;
+    $('#pe-deposit').textContent = fmt(deposit);
+    $('#pe-balance').textContent = fmt(balance);
+  }
+
   function renderSummary() {
     const s = $('#summary');
     const modelLabel = state.model === null
@@ -321,6 +335,7 @@
     s.innerHTML = rows.map(([k, v]) => `
       <div class="summary-row"><span class="summary-key">${t(k)}</span><span class="summary-val">${escapeHtml(String(v))}</span></div>
     `).join('');
+    updatePriceEstimate();
   }
 
   function updateProgress() {
@@ -447,6 +462,13 @@
     return `${t('model.word')} ${String(state.model + 1).padStart(2, '0')}`;
   }
 
+  function mixHex(hex, t) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const m = (v) => Math.round(v + (255 - v) * t);
+    return `rgb(${m(r)},${m(g)},${m(b)})`;
+  }
+
   function cakePreviewCanvas(recapLines) {
     const isRecap = Array.isArray(recapLines) && recapLines.length;
     const canvas = document.createElement('canvas');
@@ -463,6 +485,23 @@
 
     const cx = isRecap ? 165 : 260;
     const plateY = 340;
+
+    /* Halo doré derrière le gâteau + bokeh discret */
+    const glow = ctx.createRadialGradient(cx, 210, 20, cx, 210, 240);
+    glow.addColorStop(0, 'rgba(212,175,55,0.16)');
+    glow.addColorStop(1, 'rgba(212,175,55,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 520, 400);
+    ctx.save();
+    for (let k = 0; k < 10; k++) {
+      const bx = (k * 89 + 40) % 500 + 10;
+      const by = 30 + ((k * 67) % 320);
+      const br = 2 + (k % 3) * 2.2;
+      ctx.globalAlpha = 0.10 + (k % 4) * 0.03;
+      ctx.fillStyle = k % 3 === 0 ? '#f1d489' : '#e8c17a';
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
     ctx.beginPath();
     ctx.ellipse(cx, plateY + 4, 225, 30, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(212,175,55,0.14)';
@@ -481,35 +520,85 @@
     const gap = 6;
     const visible = widths[state.tiers];
     const ordered = state.flavors.slice(0, state.tiers).slice().reverse();
+
     ordered.forEach((f, i) => {
       const flavor = FLAVORS.find((x) => x.id === f) || FLAVORS[0];
       const [c1, c2] = flavor.colors;
       const w = visible[i];
       const y = plateY - 14 - (i + 1) * layerH - i * gap;
-      const grad = ctx.createLinearGradient(cx - w / 2, y, cx - w / 2, y + layerH);
-      grad.addColorStop(0, c1);
-      grad.addColorStop(1, c2);
-      ctx.fillStyle = grad;
-      roundRect(ctx, cx - w / 2, y, w, layerH, 12);
+      const capCol = mixHex(c1, 0.28);
+
+      /* Ombre portée de l'étage supérieur sur celui du dessous */
+      if (i > 0) {
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.beginPath();
+        ctx.ellipse(cx, y + 3, w / 2 - 2, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      /* Corps : dégradé vertical de la saveur */
+      const vg = ctx.createLinearGradient(0, y, 0, y + layerH);
+      vg.addColorStop(0, c1);
+      vg.addColorStop(1, c2);
+      ctx.fillStyle = vg;
+      roundRect(ctx, cx - w / 2, y, w, layerH, 9);
       ctx.fill();
-      ctx.fillStyle = 'rgba(0,0,0,0.25)';
-      ctx.fillRect(cx - w / 2, y + layerH - 10, w, 10);
-      const shine = ctx.createLinearGradient(cx - w / 2, y, cx + w / 2, y + layerH);
-      shine.addColorStop(0, 'rgba(255,255,255,0)');
-      shine.addColorStop(0.42, 'rgba(255,255,255,0.16)');
-      shine.addColorStop(0.5, 'rgba(255,255,255,0.05)');
-      shine.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = shine;
-      roundRect(ctx, cx - w / 2, y, w, layerH, 12);
-      ctx.fill();
+
+      /* Ombrage cylindrique : bords sombres, centre lumineux */
+      ctx.save();
+      roundRect(ctx, cx - w / 2, y, w, layerH, 9);
+      ctx.clip();
+      const hg = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
+      hg.addColorStop(0, 'rgba(15,8,4,0.5)');
+      hg.addColorStop(0.16, 'rgba(15,8,4,0)');
+      hg.addColorStop(0.42, 'rgba(255,255,255,0.14)');
+      hg.addColorStop(0.55, 'rgba(255,255,255,0.03)');
+      hg.addColorStop(0.86, 'rgba(15,8,4,0.08)');
+      hg.addColorStop(1, 'rgba(15,8,4,0.55)');
+      ctx.fillStyle = hg;
+      ctx.fillRect(cx - w / 2, y, w, layerH);
       drawFlavorDeco(ctx, flavor.id, cx, y, w, layerH);
+      ctx.restore();
+
+      /* Glaçage : calotte claire + coulures arrondies sur le bord */
+      ctx.fillStyle = capCol;
+      ctx.beginPath();
+      ctx.ellipse(cx, y + 7, w / 2 - 2, 8.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const capG = ctx.createLinearGradient(0, y, 0, y + 16);
+      capG.addColorStop(0, mixHex(c1, 0.4));
+      capG.addColorStop(1, capCol);
+      ctx.fillStyle = capG;
+      const drips = 4 + (i % 2);
+      for (let k = 0; k < drips; k++) {
+        const dx = cx - w / 2 + 14 + (k + 0.5) * (w - 28) / drips;
+        const dl = 8 + ((k * 13 + i * 7) % 12);
+        ctx.beginPath();
+        ctx.ellipse(dx, y + 8 + dl / 2, 5.5, dl / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.beginPath();
+      ctx.ellipse(cx - w * 0.18, y + 4, w * 0.12, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
       if (state.tiers > 1) {
-        ctx.fillStyle = 'rgba(255,255,255,0.85)';
-        ctx.font = '600 15px Inter, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.font = '600 14px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${t('tier.word')} ${state.tiers - i}`, cx, y + layerH / 2 + 5);
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 4;
+        ctx.fillText(`${t('tier.word')} ${state.tiers - i}`, cx, y + layerH / 2 + 12);
+        ctx.shadowBlur = 0;
       }
     });
+
+    /* Reflet doré sur le plateau */
+    ctx.fillStyle = 'rgba(212,175,55,0.10)';
+    ctx.beginPath();
+    ctx.ellipse(cx, plateY + 16, 160, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.font = '34px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#f1d489';

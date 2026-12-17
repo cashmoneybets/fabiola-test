@@ -819,10 +819,113 @@ img { display: block; max-width: 100%; }
   background: var(--panel);
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: var(--radius);
-  transition: transform 0.25s, border-color 0.25s;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  overflow: hidden;
 }
 
-.price-card:hover { transform: translateY(-3px); border-color: var(--line); }
+.price-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(212, 175, 55, 0.14), transparent 60%);
+  pointer-events: none;
+}
+
+.price-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 240, 200, 0.13), transparent);
+  transform: skewX(-18deg);
+  animation: priceSweep 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes priceSweep {
+  0%, 60% { left: -80%; }
+  90%, 100% { left: 130%; }
+}
+
+.price-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(212, 175, 55, 0.45);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4), 0 0 24px rgba(212, 175, 55, 0.12);
+}
+
+.price-value {
+  filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.25));
+}
+
+/* Panneau prix estimé (configurateur) */
+.price-estimate {
+  position: relative;
+  margin: 18px auto 0;
+  max-width: 420px;
+  padding: 18px 20px 16px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(212, 175, 55, 0.16), rgba(212, 175, 55, 0.05) 55%, rgba(255, 240, 200, 0.03));
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 240, 200, 0.18);
+  overflow: hidden;
+}
+
+.price-estimate::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 240, 200, 0.16), transparent);
+  transform: skewX(-18deg);
+  animation: priceSweep 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.pe-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pe-kicker {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.pe-value {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 700;
+  background: linear-gradient(105deg, #f7e7b0 0%, var(--gold) 45%, #f9edc4 70%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(212, 175, 55, 0.3));
+}
+
+.pe-rows { margin-top: 10px; display: grid; gap: 6px; }
+
+.pe-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--muted);
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgba(212, 175, 55, 0.25);
+}
+
+.pe-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.pe-row b { color: var(--text); font-weight: 600; }
+
+.pe-note { margin-top: 10px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
 
 .price-tier {
   font-size: 12px;
