@@ -157,6 +157,12 @@
     void preview.offsetWidth;
     preview.classList.add('building');
     $('#preview-hint').textContent = t('preview.hintPicked');
+    const modelLabel = state.model === null
+      ? t('model.none')
+      : state.model === 'custom'
+        ? t('model.other')
+        : `${t('model.word')} ${String(state.model + 1).padStart(2, '0')}`;
+    $('#lp-model').textContent = `${modelLabel} · ${t('tier.' + state.tiers)}`;
   }
 
   const FLAVOR_THUMBS = {};

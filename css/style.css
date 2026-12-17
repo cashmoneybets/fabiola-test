@@ -1419,3 +1419,21 @@ a.pay-method:hover { transform: translateY(-2px); border-color: var(--gold); }
 
 .back-home:hover { color: var(--gold); border-color: var(--gold); }
 
+
+/* ===== Panneau live façon muse ===== */
+.live-panel{position:relative;margin-top:26px;background:linear-gradient(175deg,#1d160d,#100c07);border:1px solid rgba(212,175,55,.28);border-radius:28px;padding:24px 18px 20px;text-align:center;overflow:hidden}
+.live-panel::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 46% at 50% 30%,rgba(232,185,31,.16),transparent 70%);pointer-events:none}
+.live-panel h4{position:relative;margin:0 0 4px;font-family:var(--serif,serif);font-size:1.3rem;color:#e9dcbd}
+.lp-model{position:relative;margin:0 0 6px;font-size:.86rem;color:var(--muted,#9a8f7d)}
+.cake-preview-wrap{position:relative}
+@media (min-width:1024px){
+  .config-card{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:34px;align-items:start;max-width:1080px;margin-inline:auto}
+  .config-progress{grid-column:1/-1;grid-row:1}
+  .config-step[data-step="1"]{grid-column:1;grid-row:2}
+  .config-step[data-step="2"]{grid-column:1;grid-row:3}
+  .config-step[data-step="3"]{grid-column:1;grid-row:4}
+  .config-step[data-step="4"]{grid-column:1;grid-row:5}
+  .config-step[data-step="5"]{grid-column:1;grid-row:6}
+  .config-step[data-step="6"]{grid-column:1;grid-row:7}
+  .live-panel{grid-column:2;grid-row:2/span 7;position:sticky;top:18px;align-self:start}
+}
