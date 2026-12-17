@@ -369,6 +369,8 @@
       if (lb) lb.textContent = pv.textContent;
       $('#pe-deposit').textContent = fmt(deposit);
       $('#pe-balance').textContent = fmt(balance);
+      const wa = $('#wero-amount');
+      if (wa) wa.textContent = fmt(deposit);
       return;
     }
     const lb2 = $('#lb-price');
@@ -389,6 +391,8 @@
       if (lb2) lb2.textContent = txt;
       $('#pe-deposit').textContent = fmt(vd);
       $('#pe-balance').textContent = fmt(vb);
+      const wam = $('#wero-amount');
+      if (wam) wam.textContent = fmt(vd);
       if (p < 1) priceRaf = requestAnimationFrame(frame);
     }
     priceRaf = requestAnimationFrame(frame);
@@ -1028,6 +1032,33 @@
   initPlacement();
   initPhoto();
   initContactForm();
+
+  (function initWero() {
+    const copyBtn = $('#wero-copy');
+    if (!copyBtn) return;
+    copyBtn.addEventListener('click', async () => {
+      const num = '+352691625058';
+      try {
+        await navigator.clipboard.writeText(num);
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = num;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (err2) { /* ignoré */ }
+        ta.remove();
+      }
+      const old = copyBtn.textContent;
+      copyBtn.textContent = t('wero.copied');
+      copyBtn.classList.add('copied');
+      setTimeout(() => {
+        copyBtn.textContent = old;
+        copyBtn.classList.remove('copied');
+      }, 1800);
+    });
+  })();
   window.FabiolaPreview = {
     canvas: cakePreviewCanvas,
     dataUrl: drawCakePreview,
