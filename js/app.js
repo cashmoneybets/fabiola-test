@@ -2,7 +2,7 @@
   'use strict';
 
   const WA_NUMBER = '352691625058';
-  const ORDER_EMAIL = 'fabitaho@hotmail.com';
+  const ORDER_EMAIL = 'doriantoto+cake@gmail.com';
   const state = {
     lang: localStorage.getItem('lang') || 'fr',
     model: null,
@@ -125,15 +125,7 @@
 
   function renderPreview() {
     const preview = $('#cake-preview');
-    const widths = { 1: [130], 2: [130, 105], 3: [130, 105, 82] };
-    const visible = widths[state.tiers];
-    const ordered = state.flavors.slice(0, state.tiers).slice().reverse();
-    preview.innerHTML = ordered.map((f, i) => {
-      const flavor = FLAVORS.find((x) => x.id === f) || FLAVORS[0];
-      const [c1, c2] = flavor.colors;
-      const w = visible[i];
-      return `<div class="preview-layer" style="width:${w}px;background:linear-gradient(180deg,${c1},${c2})"></div>`;
-    }).join('');
+    preview.innerHTML = `<img class="cake-preview-img" alt="${t('preview.hintPicked')}" src="${drawCakePreview()}">`;
     $('#preview-hint').textContent = t('preview.hintPicked');
   }
 
@@ -354,24 +346,35 @@
     return `${t('model.word')} ${String(state.model + 1).padStart(2, '0')}`;
   }
 
-  function drawCakePreview() {
-    const scale = 2;
+  function cakePreviewCanvas(recapLines) {
+    const isRecap = Array.isArray(recapLines) && recapLines.length;
     const canvas = document.createElement('canvas');
     canvas.width = 520;
     canvas.height = 400;
     const ctx = canvas.getContext('2d');
-    ctx.scale(scale, scale);
-    ctx.fillStyle = '#0b0b0d';
+
+    const bg = ctx.createRadialGradient(260, 130, 40, 260, 260, 420);
+    bg.addColorStop(0, '#2a1a10');
+    bg.addColorStop(0.55, '#15100b');
+    bg.addColorStop(1, '#0b0b0d');
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 520, 400);
-    const cx = 260;
+
+    const cx = isRecap ? 165 : 260;
     const plateY = 340;
+    ctx.beginPath();
+    ctx.ellipse(cx, plateY + 4, 225, 30, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(212,175,55,0.14)';
+    ctx.fill();
     ctx.beginPath();
     ctx.ellipse(cx, plateY, 210, 26, 0, 0, Math.PI * 2);
     const plateGrad = ctx.createLinearGradient(cx - 210, plateY, cx + 210, plateY);
-    plateGrad.addColorStop(0, '#3a3a42');
-    plateGrad.addColorStop(1, '#17171d');
+    plateGrad.addColorStop(0, '#4a4536');
+    plateGrad.addColorStop(0.5, '#8a7a52');
+    plateGrad.addColorStop(1, '#2a2620');
     ctx.fillStyle = plateGrad;
     ctx.fill();
+
     const widths = { 1: [240], 2: [240, 195], 3: [240, 195, 150] };
     const layerH = 62;
     const gap = 6;
@@ -390,6 +393,15 @@
       ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.fillRect(cx - w / 2, y + layerH - 10, w, 10);
+      const shine = ctx.createLinearGradient(cx - w / 2, y, cx + w / 2, y + layerH);
+      shine.addColorStop(0, 'rgba(255,255,255,0)');
+      shine.addColorStop(0.42, 'rgba(255,255,255,0.16)');
+      shine.addColorStop(0.5, 'rgba(255,255,255,0.05)');
+      shine.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = shine;
+      roundRect(ctx, cx - w / 2, y, w, layerH, 12);
+      ctx.fill();
+      drawFlavorDeco(ctx, flavor.id, cx, y, w, layerH);
       if (state.tiers > 1) {
         ctx.fillStyle = 'rgba(255,255,255,0.85)';
         ctx.font = '600 15px Inter, sans-serif';
@@ -404,15 +416,173 @@
     ctx.shadowBlur = 18;
     ctx.fillText('♥', cx, plateY - 14 - state.tiers * layerH - (state.tiers - 1) * gap - 12);
     ctx.shadowBlur = 0;
-    if ($('#f-message').value) {
+    if ($('#f-message') && $('#f-message').value) {
       ctx.fillStyle = '#f5f0e4';
       ctx.font = 'italic 20px Georgia, serif';
       ctx.fillText(`« ${$('#f-message').value.slice(0, 34)} »`, cx, 38);
     }
+    if (isRecap) {
+      const bx = 344;
+      let by = 70;
+      ctx.textAlign = 'left';
+      recapLines.forEach((line) => {
+        ctx.fillStyle = '#d4af37';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText(line[0], bx, by);
+        ctx.fillStyle = '#f5f0e4';
+        ctx.font = '500 12px Inter, sans-serif';
+        wrapText(ctx, String(line[1]), bx, by + 13, 152, 13);
+        by += 13 + wrapCount(ctx, String(line[1]), 152, 13) * 13 + 10;
+      });
+    }
     ctx.fillStyle = '#a89f8a';
     ctx.font = '500 14px Inter, sans-serif';
-    ctx.fillText('Fabiola Lleshi · Luxembourg', cx, 385);
-    return canvas.toDataURL('image/png');
+    ctx.textAlign = 'center';
+    ctx.fillText('Fabiola Cakes · Luxembourg', cx, 385);
+    return canvas;
+  }
+
+  function drawCakePreview(recapLines) {
+    return cakePreviewCanvas(recapLines).toDataURL('image/png');
+  }
+
+  function wrapText(ctx, text, x, y, maxW, lh) {
+    const words = String(text).split(/\s+/);
+    let line = '', yy = y;
+    words.forEach((word) => {
+      const test = line ? line + ' ' + word : word;
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, yy);
+        line = word;
+        yy += lh;
+      } else line = test;
+    });
+    if (line) ctx.fillText(line, x, yy);
+  }
+  function wrapCount(ctx, text, maxW, lh) {
+    const words = String(text).split(/\s+/);
+    let line = '', n = 1;
+    words.forEach((word) => {
+      const test = line ? line + ' ' + word : word;
+      if (ctx.measureText(test).width > maxW && line) { line = word; n++; }
+      else line = test;
+    });
+    return n;
+  }
+
+  function drawFlavorDeco(ctx, id, cx, y, w, h) {
+    const top = y + 6;
+    ctx.save();
+    if (id === 'vanille') {
+      ctx.fillStyle = 'rgba(60,40,15,0.5)';
+      for (let i = 0; i < 14; i++) {
+        const sx = cx - w / 2 + 12 + ((i * 53) % (w - 24));
+        const sy = top + 8 + ((i * 29) % (h - 24));
+        ctx.beginPath(); ctx.ellipse(sx, sy, 1.6, 0.9, (i % 3) * 0.5, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (id === 'chocolat' || id === 'kinder-bueno') {
+      ctx.fillStyle = id === 'chocolat' ? 'rgba(35,18,8,0.85)' : 'rgba(50,28,10,0.9)';
+      for (let i = 0; i < 5; i++) {
+        const dx = cx - w / 2 + 18 + i * (w - 36) / 4;
+        const dl = 10 + ((i * 17) % 12);
+        ctx.beginPath();
+        ctx.moveTo(dx - 6, top);
+        ctx.quadraticCurveTo(dx, top + dl + 6, dx + 6, top);
+        ctx.fill();
+      }
+      if (id === 'kinder-bueno') {
+        ctx.fillStyle = 'rgba(230,190,120,0.85)';
+        for (let i = 0; i < 4; i++) {
+          const sx = cx - w / 2 + 22 + ((i * 47) % (w - 44));
+          const sy = top + 18 + ((i * 23) % (h - 34));
+          roundRect(ctx, sx, sy, 9, 5, 2); ctx.fill();
+        }
+      }
+    } else if (id === 'fraise') {
+      for (let i = 0; i < 4; i++) {
+        const sx = cx - w / 2 + 24 + i * (w - 48) / 3;
+        ctx.fillStyle = '#d94f63';
+        ctx.beginPath();
+        ctx.moveTo(sx, top + 2);
+        ctx.quadraticCurveTo(sx + 7, top + 8, sx, top + 16);
+        ctx.quadraticCurveTo(sx - 7, top + 8, sx, top + 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        for (let s = 0; s < 3; s++) ctx.fillRect(sx - 2 + s * 2, top + 6 + (s % 2) * 4, 1, 1.6);
+        ctx.fillStyle = '#5f8f4e';
+        ctx.fillRect(sx - 3, top, 6, 2.4);
+      }
+    } else if (id === 'caramel') {
+      ctx.strokeStyle = 'rgba(255,215,130,0.8)';
+      ctx.lineWidth = 2.4;
+      for (let i = 0; i < 3; i++) {
+        const ly = top + 10 + i * 14;
+        ctx.beginPath();
+        ctx.moveTo(cx - w / 2 + 14, ly);
+        for (let x2 = 0; x2 <= w - 28; x2 += 12) {
+          ctx.quadraticCurveTo(cx - w / 2 + 14 + x2 + 6, ly + (i % 2 ? -4 : 4), cx - w / 2 + 14 + x2 + 12, ly);
+        }
+        ctx.stroke();
+      }
+    } else if (id === 'pistache') {
+      ctx.fillStyle = 'rgba(90,120,55,0.9)';
+      for (let i = 0; i < 12; i++) {
+        const sx = cx - w / 2 + 12 + ((i * 41) % (w - 24));
+        const sy = top + 6 + ((i * 31) % (h - 20));
+        ctx.beginPath(); ctx.ellipse(sx, sy, 2.4, 1.6, (i % 4) * 0.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#7a9a4d';
+      ctx.beginPath(); ctx.ellipse(cx, top + 8, 5, 3.2, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(60,40,10,0.6)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx - 3, top + 6); ctx.quadraticCurveTo(cx, top + 10, cx + 3, top + 7); ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      for (let i = 0; i < 8; i++) {
+        const sx = cx - w / 2 + 16 + ((i * 43) % (w - 32));
+        const sy = top + 8 + ((i * 27) % (h - 24));
+        ctx.beginPath(); ctx.arc(sx, sy, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function canvasJpegBytes(canvas, q) {
+    const b64 = canvas.toDataURL('image/jpeg', q || 0.88).split(',')[1];
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  function canvasToPdfBlob(canvas) {
+    const img = canvasJpegBytes(canvas, 0.9);
+    const w = canvas.width, h = canvas.height;
+    const pw = Math.round(w * 0.5), ph = Math.round(h * 0.5);
+    const enc = (s) => { const b = []; for (let i = 0; i < s.length; i++) b.push(s.charCodeAt(i) & 0xff); return b; };
+    const content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+    const dicts = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`,
+      `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>`,
+      `<< /Length ${content.length} >>\nstream\n${content}\nendstream`
+    ];
+    const imgBin = String.fromCharCode.apply(null, img);
+    let pdf = '%PDF-1.4\n';
+    const offsets = [];
+    dicts.forEach((d, i) => {
+      offsets.push(pdf.length);
+      if (i === 3) {
+        pdf += `${i + 1} 0 obj\n${d}\nstream\n${imgBin}\nendstream\nendobj\n`;
+      } else {
+        pdf += `${i + 1} 0 obj\n${d}\nendobj\n`;
+      }
+    });
+    const xref = pdf.length;
+    pdf += `xref\n0 ${dicts.length + 1}\n0000000000 65535 f \n`;
+    offsets.forEach((off) => { pdf += String(off).padStart(10, '0') + ' 00000 n \n'; });
+    pdf += `trailer\n<< /Size ${dicts.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+    return new Blob([new Uint8Array(enc(pdf))], { type: 'application/pdf' });
   }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -483,6 +653,17 @@
       form.append('_template', 'table');
       form.append('_captcha', 'false');
       form.append('apercu_gateau.png', dataURLToBlob(drawCakePreview()), 'apercu-gateau.png');
+      const recapCanvas = cakePreviewCanvas([
+        ['Client', $('#f-name').value || '—'],
+        ['Modèle', currentModelLabel()],
+        ['Étages', t('tier.' + state.tiers)],
+        ['Saveurs', flavorsText],
+        ['Occasion', occasion ? t('occ.' + occasion) : '—'],
+        ['Parts', $('#f-servings').value || '—'],
+        ['Message', $('#f-message').value ? `« ${$('#f-message').value} »` : '—'],
+        ['Date', $('#f-date').value || '—']
+      ]);
+      form.append('recapitulatif.pdf', canvasToPdfBlob(recapCanvas), 'recapitulatif-commande.pdf');
       const modelBlob = await fetchModelBlob();
       if (modelBlob) form.append('modele_photo.jpg', modelBlob, 'modele.jpg');
       if (state.photoData) form.append('photo_client.jpg', dataURLToBlob(state.photoData), 'photo-reference.jpg');
@@ -513,4 +694,9 @@
   initPlacement();
   initPhoto();
   initContactForm();
+  window.FabiolaPreview = {
+    canvas: cakePreviewCanvas,
+    dataUrl: drawCakePreview,
+    pdf: canvasToPdfBlob
+  };
 })();
