@@ -297,17 +297,37 @@
   }
 
   const TIER_PRICES = { 1: 55, 2: 130, 3: 200 };
+  const TIER_PARTS = { 1: 12, 2: 38, 3: 55 };
+
+  function estimatePrice() {
+    let price = TIER_PRICES[state.tiers] || 55;
+    const parts = parseInt($('#f-servings') && $('#f-servings').value, 10);
+    if (parts && parts > (TIER_PARTS[state.tiers] || 12)) {
+      price = Math.max(price, Math.ceil((parts * 2.4) / 5) * 5);
+    }
+    return price;
+  }
 
   function updatePriceEstimate() {
-    const price = TIER_PRICES[state.tiers] || 55;
+    const price = estimatePrice();
     const deposit = Math.round(price * 0.3 * 100) / 100;
     const balance = Math.round((price - deposit) * 100) / 100;
     const fmt = (n) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace('.', ',')} €`);
+    const from = `${t('price.fromWord')} ${fmt(price)}`;
     const pv = $('#pe-value');
     if (!pv) return;
-    pv.textContent = `${t('price.fromWord')} ${fmt(price)}`;
+    pv.textContent = from;
     $('#pe-deposit').textContent = fmt(deposit);
     $('#pe-balance').textContent = fmt(balance);
+    const lb = $('#lb-price');
+    if (lb) {
+      if (lb.textContent !== from) {
+        lb.textContent = from;
+        lb.classList.remove('bump');
+        void lb.offsetWidth;
+        lb.classList.add('bump');
+      }
+    }
   }
 
   function renderSummary() {
@@ -515,18 +535,23 @@
     ctx.fillStyle = plateGrad;
     ctx.fill();
 
-    const widths = { 1: [240], 2: [240, 195], 3: [240, 195, 150] };
-    const layerH = 62;
-    const gap = 6;
+    const widths = { 1: [264], 2: [264, 186], 3: [264, 180, 112] };
+    const heights = { 1: [72], 2: [72, 62], 3: [72, 62, 52] };
+    const gap = 5;
     const visible = widths[state.tiers];
+    const tierHeights = heights[state.tiers];
     const ordered = state.flavors.slice(0, state.tiers).slice().reverse();
 
+    let yOffset = 14;
     ordered.forEach((f, i) => {
       const flavor = FLAVORS.find((x) => x.id === f) || FLAVORS[0];
       const [c1, c2] = flavor.colors;
       const w = visible[i];
-      const y = plateY - 14 - (i + 1) * layerH - i * gap;
+      const h = tierHeights[i];
+      const y = plateY - yOffset - h;
+      yOffset += h + gap;
       const capCol = mixHex(c1, 0.28);
+      const capH = Math.max(6, h * 0.14);
 
       /* Ombre portée de l'étage supérieur sur celui du dessous */
       if (i > 0) {
@@ -537,16 +562,16 @@
       }
 
       /* Corps : dégradé vertical de la saveur */
-      const vg = ctx.createLinearGradient(0, y, 0, y + layerH);
+      const vg = ctx.createLinearGradient(0, y, 0, y + h);
       vg.addColorStop(0, c1);
       vg.addColorStop(1, c2);
       ctx.fillStyle = vg;
-      roundRect(ctx, cx - w / 2, y, w, layerH, 9);
+      roundRect(ctx, cx - w / 2, y, w, h, 9);
       ctx.fill();
 
       /* Ombrage cylindrique : bords sombres, centre lumineux */
       ctx.save();
-      roundRect(ctx, cx - w / 2, y, w, layerH, 9);
+      roundRect(ctx, cx - w / 2, y, w, h, 9);
       ctx.clip();
       const hg = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
       hg.addColorStop(0, 'rgba(15,8,4,0.5)');
@@ -556,14 +581,14 @@
       hg.addColorStop(0.86, 'rgba(15,8,4,0.08)');
       hg.addColorStop(1, 'rgba(15,8,4,0.55)');
       ctx.fillStyle = hg;
-      ctx.fillRect(cx - w / 2, y, w, layerH);
-      drawFlavorDeco(ctx, flavor.id, cx, y, w, layerH);
+      ctx.fillRect(cx - w / 2, y, w, h);
+      drawFlavorDeco(ctx, flavor.id, cx, y, w, h);
       ctx.restore();
 
       /* Glaçage : calotte claire + coulures arrondies sur le bord */
       ctx.fillStyle = capCol;
       ctx.beginPath();
-      ctx.ellipse(cx, y + 7, w / 2 - 2, 8.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, y + 7, w / 2 - 2, capH, 0, 0, Math.PI * 2);
       ctx.fill();
       const capG = ctx.createLinearGradient(0, y, 0, y + 16);
       capG.addColorStop(0, mixHex(c1, 0.4));
@@ -572,7 +597,7 @@
       const drips = 4 + (i % 2);
       for (let k = 0; k < drips; k++) {
         const dx = cx - w / 2 + 14 + (k + 0.5) * (w - 28) / drips;
-        const dl = 8 + ((k * 13 + i * 7) % 12);
+        const dl = capH + 2 + ((k * 13 + i * 7) % 12);
         ctx.beginPath();
         ctx.ellipse(dx, y + 8 + dl / 2, 5.5, dl / 2, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -588,7 +613,7 @@
         ctx.textAlign = 'center';
         ctx.shadowColor = 'rgba(0,0,0,0.5)';
         ctx.shadowBlur = 4;
-        ctx.fillText(`${t('tier.word')} ${state.tiers - i}`, cx, y + layerH / 2 + 12);
+        ctx.fillText(`${t('tier.word')} ${state.tiers - i}`, cx, y + h / 2 + 12);
         ctx.shadowBlur = 0;
       }
     });
@@ -604,7 +629,7 @@
     ctx.fillStyle = '#f1d489';
     ctx.shadowColor = 'rgba(212,175,55,0.8)';
     ctx.shadowBlur = 18;
-    ctx.fillText('♥', cx, plateY - 14 - state.tiers * layerH - (state.tiers - 1) * gap - 12);
+    ctx.fillText('♥', cx, plateY - yOffset - 10);
     ctx.shadowBlur = 0;
     if ($('#f-message') && $('#f-message').value) {
       ctx.fillStyle = '#f5f0e4';
