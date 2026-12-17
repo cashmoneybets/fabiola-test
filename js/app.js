@@ -3,6 +3,7 @@
 
   const WA_NUMBER = '352691625058';
   const ORDER_EMAIL = 'doriantoto+cake@gmail.com';
+  const W3F_ACCESS_KEY = '45e8e8fc-4ce6-40ca-b967-e4027205f177';
   const state = {
     lang: localStorage.getItem('lang') || 'fr',
     model: null,
@@ -910,6 +911,36 @@
     return new Blob([bytes], { type: mime });
   }
 
+  function dataURLToBase64(dataURL) {
+    return Promise.resolve(dataURL.slice(dataURL.indexOf(',') + 1));
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).slice(String(reader.result).indexOf(',') + 1));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function downscaleDataURL(dataURL, maxDim, quality) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        if (scale >= 1) { resolve(dataURL); return; }
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale);
+        c.height = Math.round(img.height * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve(dataURL);
+      img.src = dataURL;
+    });
+  }
+
   async function fetchModelBlob() {
     if (typeof state.model !== 'number') return null;
     try {
@@ -935,30 +966,13 @@
   }
 
   async function sendOrderEmail() {
-    if (!ORDER_EMAIL) return;
+    if (!ORDER_EMAIL || !W3F_ACCESS_KEY) return;
     try {
       const flavorsText = state.flavors
         .slice(0, state.tiers)
         .map((f, i) => state.tiers > 1 ? `${t('tier.word')} ${i + 1} : ${flavorLabel(f, i)}` : flavorLabel(f, i))
         .join(' · ');
       const occasion = $('#f-occasion').value;
-      const form = new FormData();
-      form.append('from_name', $('#f-name').value || '—');
-      form.append('modele', currentModelLabel());
-      form.append('etages', t('tier.' + state.tiers));
-      form.append('saveurs', flavorsText);
-      form.append('occasion', occasion ? t('occ.' + occasion) : '—');
-      form.append('parts', $('#f-servings').value || '—');
-      form.append('message_gateau', $('#f-message').value ? `« ${$('#f-message').value} » (${t('place.' + state.placement)})` : '—');
-      form.append('date_souhaitee', $('#f-date').value || '—');
-      form.append('photo_reference', state.photo ? 'Oui (jointe)' : 'Non');
-      if (typeof state.model === 'number') {
-        form.append('lien_modele', new URL(MODELS[state.model], location.href).href);
-      }
-      form.append('_subject', `🎂 Nouvelle commande gâteau — ${$('#f-name').value || occasion || 'client'}`);
-      form.append('_template', 'table');
-      form.append('_captcha', 'false');
-      form.append('apercu_gateau.png', dataURLToBlob(drawCakePreview()), 'apercu-gateau.png');
       const recapCanvas = cakePreviewCanvas([
         ['Client', $('#f-name').value || '—'],
         ['Modèle', currentModelLabel()],
@@ -969,13 +983,40 @@
         ['Message', $('#f-message').value ? `« ${$('#f-message').value} »` : '—'],
         ['Date', $('#f-date').value || '—']
       ]);
-      form.append('recapitulatif.pdf', canvasToPdfBlob(recapCanvas), 'recapitulatif-commande.pdf');
-      const modelBlob = await fetchModelBlob();
-      if (modelBlob) form.append('modele_photo.jpg', modelBlob, 'modele.jpg');
-      if (state.photoData) form.append('photo_client.jpg', dataURLToBlob(state.photoData), 'photo-reference.jpg');
-      await fetch(`https://formsubmit.co/ajax/${ORDER_EMAIL}`, {
+      const [apercuB64, recapB64, modelB64, photoB64] = await Promise.all([
+        dataURLToBase64(drawCakePreview()),
+        blobToBase64(canvasToPdfBlob(recapCanvas)),
+        fetchModelBlob().then((b) => (b ? blobToBase64(b) : null)),
+        state.photoData ? downscaleDataURL(state.photoData, 1600, 0.8).then((d) => d.split(',')[1]) : null
+      ]);
+      const attachments = [
+        { filename: 'apercu-gateau.png', filetype: 'image/png', filebase64: apercuB64 },
+        { filename: 'recapitulatif-commande.pdf', filetype: 'application/pdf', filebase64: recapB64 }
+      ];
+      if (modelB64) attachments.push({ filename: 'modele.jpg', filetype: 'image/jpeg', filebase64: modelB64 });
+      if (photoB64) {
+        const photoMime = (state.photoData.match(/data:([^;]+)/) || [, 'image/jpeg'])[1];
+        attachments.push({ filename: 'photo-reference.jpg', filetype: photoMime, filebase64: photoB64 });
+      }
+      await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        body: form,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: W3F_ACCESS_KEY,
+          subject: `🎂 Nouvelle commande gâteau — ${$('#f-name').value || occasion || 'client'}`,
+          from_name: $('#f-name').value || 'Site Fabiola Cakes',
+          replyto: '',
+          modele: currentModelLabel(),
+          etages: t('tier.' + state.tiers),
+          saveurs: flavorsText,
+          occasion: occasion ? t('occ.' + occasion) : '—',
+          parts: $('#f-servings').value || '—',
+          message_gateau: $('#f-message').value ? `« ${$('#f-message').value} » (${t('place.' + state.placement)})` : '—',
+          date_souhaitee: $('#f-date').value || '—',
+          photo_reference: state.photo ? 'Oui (jointe)' : 'Non',
+          lien_modele: typeof state.model === 'number' ? new URL(MODELS[state.model], location.href).href : '',
+          attachments
+        }),
         keepalive: true
       });
       showToast(t('email.toast'));
