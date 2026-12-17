@@ -131,7 +131,7 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
         group.rotation.y = t * 0.00042 + (px / 100) * Math.PI * 1.7 + (c.mx || 0) * 0.1;
         group.rotation.x = THREE.MathUtils.clamp((c.my || 0) * 0.06, -0.09, 0.09);
 
-        camZ += (seg(px, [[0, 5.1], [20, 4.5], [55, 4.7], [72, 3.3], [86, 2.9], [100, 5.8]]) - camZ) * 0.08;
+        camZ += (seg(px, [[0, 4.8], [20, 3.9], [55, 4.0], [72, 2.7], [86, 2.3], [100, 5.4]]) - camZ) * 0.08;
         camera.position.set((c.mx || 0) * 0.35, 1.15 - (c.my || 0) * 0.2, camZ);
         camera.lookAt(0, 0.95, 0);
 

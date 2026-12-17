@@ -78,7 +78,7 @@
   left: 50%;
   top: 46svh;
   z-index: 3;
-  width: clamp(230px, 42vmin, 430px);
+  width: clamp(250px, 58vmin, 560px);
   transform: translate(-50%, -50%);
   will-change: transform;
 }
