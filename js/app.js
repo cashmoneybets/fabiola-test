@@ -4,6 +4,8 @@
   const WA_NUMBER = '352691625058';
   const ORDER_EMAIL = 'doriantoto+cake@gmail.com';
   const W3F_ACCESS_KEY = '45e8e8fc-4ce6-40ca-b967-e4027205f177';
+  const BOOKINGS_API = 'https://script.google.com/macros/s/AKfycbznK7nvTDk85EkpDA-oRDd0CYFTehr0gpuwzKkrZGsyvLkho4a9-uUdY_sy5rQi68ji/exec';
+  const MAX_CAKES_PER_DATE = 2;
   const state = {
     lang: localStorage.getItem('lang') || 'fr',
     model: null,
@@ -13,7 +15,8 @@
     placement: 'top',
     photo: false,
     photoData: null,
-    extra: false
+    extra: false,
+    booked: {}
   };
 
   const $ = (sel) => document.querySelector(sel);
@@ -1057,8 +1060,14 @@
     }
   }
 
-  $('#wa-btn').addEventListener('click', () => {
+  $('#wa-btn').addEventListener('click', (e) => {
+    if (isDateFull($('#f-date') && $('#f-date').value)) {
+      e.preventDefault();
+      showToast(t('config.dateFullToast'));
+      return;
+    }
     sendOrderEmail();
+    recordBooking();
   });
 
   $('#year').textContent = new Date().getFullYear();
@@ -1084,6 +1093,57 @@
       updateWaLink();
     });
   })();
+
+  (function initBookings() {
+    if (!BOOKINGS_API) return;
+    const dateEl = $('#f-date');
+    if (dateEl) dateEl.addEventListener('change', checkDateFull);
+    checkDateFull();
+    fetch(`${BOOKINGS_API}?nc=${Date.now()}`, { method: 'GET' })
+      .then((r) => r.json())
+      .then((d) => {
+        state.booked = d && d.booked ? d.booked : {};
+        checkDateFull();
+      })
+      .catch(() => {});
+  })();
+
+  function isDateFull(date) {
+    return !!date && (state.booked[date] || 0) >= MAX_CAKES_PER_DATE;
+  }
+
+  function checkDateFull() {
+    const warn = $('#date-full');
+    const btn = $('#wa-btn');
+    if (!warn || !btn) return;
+    const date = $('#f-date') && $('#f-date').value;
+    if (isDateFull(date)) {
+      warn.textContent = t('config.dateFull');
+      warn.hidden = false;
+      btn.classList.add('disabled');
+    } else {
+      warn.hidden = true;
+      btn.classList.remove('disabled');
+    }
+  }
+
+  function recordBooking() {
+    if (!BOOKINGS_API) return;
+    const date = $('#f-date') && $('#f-date').value;
+    if (!date) return;
+    const details = [
+      currentModelLabel(),
+      t('tier.' + state.tiers),
+      $('#f-servings') && $('#f-servings').value ? $('#f-servings').value + ' parts' : ''
+    ].filter(Boolean).join(' · ');
+    state.booked[date] = (state.booked[date] || 0) + 1;
+    checkDateFull();
+    fetch(BOOKINGS_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ date, prenom: ($('#f-name') && $('#f-name').value) || '', details })
+    }).catch(() => {});
+  }
 
   (function initWero() {
     const copyBtn = $('#wero-copy');
