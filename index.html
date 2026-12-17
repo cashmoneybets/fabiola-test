@@ -21,8 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=40">
-  <link rel="stylesheet" href="css/cinematic.css?v=40">
+  <link rel="stylesheet" href="css/style.css?v=41">
   <script>
   history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -38,60 +37,35 @@
     <button class="lang-btn" data-lang="lb" type="button">LUX</button>
   </div>
 
-  <header class="stage" id="accueil" data-stage>
-    <div class="stage-pin">
-      <div class="st-bg" aria-hidden="true">
-        <div class="st-bg-a"></div><div class="st-bg-b"></div>
-        <div class="st-bokeh"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="st-spot"></div>
+  <header class="hero" id="accueil">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-particles" aria-hidden="true"></div>
+    <div class="hero-content reveal">
+      <div class="hero-logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M20 44h24M16 52h32"/>
+          <path d="M18 44v-8c0-2 2-4 4-4h20c2 0 4 2 4 4v8"/>
+          <path d="M22 32v-8c0-2 2-4 4-4h12c2 0 4 2 4 4v8"/>
+          <path d="M32 20v-6"/>
+          <path d="M32 10c-2.5 0-4-1.5-4-3.5C28 4.5 30 3 32 3s4 1.5 4 3.5c0 2-1.5 3.5-4 3.5z" fill="currentColor" stroke="none"/>
+        </svg>
       </div>
-      <canvas class="st-particles" aria-hidden="true"></canvas>
-
-      <p class="st-over"><span data-i18n="hero.over">Préparation de gâteaux</span> · Fabiola Lleshi</p>
-      <h1 class="st-title" aria-label="Fabiola Cakes"><span class="st-line" aria-hidden="true">FABIOLA</span><span class="st-line" aria-hidden="true">CAKES</span></h1>
-
-      <div class="st-camera" aria-hidden="true">
-        <div class="st-rig">
-          <div class="st-shadow"></div>
-          <div class="st-cake">
-            <img class="l-base" src="images/cinematic/cake-base.webp" alt="" decoding="async" fetchpriority="high">
-            <img class="l-deco" src="images/cinematic/cake-deco.webp" alt="" decoding="async">
-            <img class="l-berries" src="images/cinematic/cake-berries.webp" alt="" decoding="async">
-            <div class="st-sheen st-sheen-main"><i></i></div>
-            <div class="st-sheen st-sheen-deco"><i></i></div>
-          </div>
-        </div>
+      <p class="hero-over" data-i18n="hero.over">Préparation de gâteaux</p>
+      <h1 class="hero-title">Fabiola <span>Lleshi</span></h1>
+      <p class="hero-sub" data-i18n="hero.sub">Layer cakes sur mesure, façonnés avec amour à Luxembourg</p>
+      <div class="hero-ctas">
+        <a href="#configurateur" class="btn btn-gold" data-i18n="hero.cta1">Composer mon gâteau</a>
+        <a href="galerie.html" class="btn btn-ghost" data-i18n="hero.cta2">Voir les créations</a>
       </div>
-
-      <p class="st-tag" aria-hidden="true"></p>
-      <p class="st-detail" data-i18n="scene.detail">Fruits frais, chocolat, fleurs : chaque détail compte.</p>
-
-      <div class="st-gallery" id="st-gallery"></div>
-      <canvas class="st-melt" aria-hidden="true"></canvas>
-
-      <div class="st-intro">
-        <p class="st-sub" data-i18n="hero.sub">Layer cakes sur mesure, façonnés avec amour à Luxembourg</p>
-        <div class="hero-ctas">
-          <a href="#configurateur" class="btn btn-gold" data-i18n="hero.cta1">Composer mon gâteau</a>
-          <a href="galerie.html" class="btn btn-ghost" data-i18n="hero.cta2">Voir les créations</a>
-        </div>
-        <div class="hero-badges">
-          <span data-i18n="hero.badge1">🎂 100 % sur mesure</span>
-          <span data-i18n="hero.badge2">📍 Luxembourg</span>
-          <span data-i18n="hero.badge3">💬 Commande via WhatsApp</span>
-        </div>
+      <div class="hero-badges">
+        <span data-i18n="hero.badge1">🎂 100 % sur mesure</span>
+        <span data-i18n="hero.badge2">📍 Luxembourg</span>
+        <span data-i18n="hero.badge3">💬 Commande via WhatsApp</span>
       </div>
-
-      <div class="st-final">
-        <p class="st-final-kicker" data-i18n="scene.gallery">Chaque création est unique</p>
-        <div class="hero-ctas">
-          <a href="galerie.html" class="btn btn-gold" data-i18n="hero.cta2">Voir les créations</a>
-          <a href="#configurateur" class="btn btn-ghost" data-i18n="hero.cta1">Composer mon gâteau</a>
-        </div>
-      </div>
-
-      <a href="#process" class="st-scroll" aria-label="Scroll"><span data-i18n="scene.scroll">Défiler</span><i></i></a>
     </div>
+    <a href="#process" class="scroll-hint" aria-label="Scroll">
+      <span></span>
+    </a>
   </header>
 
   <main>
@@ -231,14 +205,14 @@
         <p class="section-desc" data-i18n="config.desc">Quelques touches et votre commande part directement sur WhatsApp.</p>
       </div>
 
-      <div class="config-livebar" id="config-livebar">
-        <span class="lb-status" data-i18n="config.live">Gâteau construit en direct · prix estimé</span>
-        <span class="lb-price" id="lb-price">dès 55 €</span>
-        <a class="lb-cta" href="#wa-btn" data-i18n="config.order">Commander</a>
-      </div>
-
       <div class="config-card reveal">
         <div class="config-progress" aria-hidden="true"><div class="config-progress-bar" id="config-progress"></div></div>
+
+        <div class="config-livebar" id="config-livebar">
+          <span class="lb-status" data-i18n="config.live">Gâteau construit en direct · prix estimé</span>
+          <span class="lb-price" id="lb-price">dès 55 €</span>
+          <a class="lb-cta" href="#wa-btn" data-i18n="config.order">Commander</a>
+        </div>
 
         <div class="config-step" data-step="1">
           <h3><span class="chip-num">1</span><span data-i18n="config.s1t">Choisissez un modèle</span></h3>
@@ -352,7 +326,7 @@
               <button type="button" class="wero-copy" id="wero-copy" data-i18n="wero.copy">Copier le numéro</button>
             </div>
             <div class="wero-soon">
-              <span class="wero-soon-label" data-i18n="wero.soon">Bientôt aussi :</span>
+              <span class="wero-soon-label" data-i18n="wero.soon">Payez aussi avec :</span>
               <a class="pay-chip pay-chip-link" href="https://revolut.me/fabiol75q2" target="_blank" rel="noopener" title="Revolut">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.9133 6.9566C20.9133 3.1208 17.7898 0 13.9503 0H2.424v3.8605h10.9782c1.7376 0 3.177 1.3651 3.2087 3.043.016.84-.2994 1.633-.8878 2.2324-.5886.5998-1.375.9303-2.2144.9303H9.2322a.2756.2756 0 0 0-.2755.2752v3.431c0 .0585.018.1142.052.1612L16.2646 24h5.3114l-7.2727-10.094c3.6625-.1838 6.61-3.2612 6.61-6.9494zM6.8943 5.9229H2.424V24h4.4704z"/></svg>
                 <i>Revolut</i>
@@ -432,15 +406,13 @@
     <button class="lb-nav lb-next" id="lb-next" aria-label="Suivant">›</button>
   </div>
 
-  <script src="js/data.js?v=40"></script>
-  <script src="js/i18n.js?v=40"></script>
-  <script src="js/app.js?v=40"></script>
-  <script src="js/melt.js?v=40"></script>
-  <script src="js/scene.js?v=40"></script>
+  <script src="js/data.js?v=41"></script>
+  <script src="js/i18n.js?v=41"></script>
+  <script src="js/app.js?v=41"></script>
   <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=40').catch(() => {});
+      navigator.serviceWorker.register('sw.js?v=41').catch(() => {});
     });
   }
   </script>
