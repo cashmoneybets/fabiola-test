@@ -474,6 +474,10 @@
     if ($('#f-servings') && $('#f-servings').value) lines.push(`🍴 ${t('wa.servings')} : ${$('#f-servings').value}`);
     if ($('#f-message') && $('#f-message').value) lines.push(`✍️ ${t('wa.message')} : « ${$('#f-message').value} » (${t('place.' + state.placement)})`);
     if ($('#f-date') && $('#f-date').value) lines.push(`📅 ${t('wa.date')} : ${$('#f-date').value}`);
+    const price = estimatePrice();
+    const deposit = Math.round(price * 30) / 100;
+    const fmtPrice = (n) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace('.', ',')} €`);
+    lines.push(`💶 ${t('wa.price')} : ${fmtPrice(price)} · ${t('price.deposit')} : ${fmtPrice(deposit)}`);
     if ($('#f-name') && $('#f-name').value) lines.push(`🙋 ${t('wa.name')} : ${$('#f-name').value}`);
     if (state.photo) lines.push('', t('wa.photo'));
     const calUrl = buildCalLink();
