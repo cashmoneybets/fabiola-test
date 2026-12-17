@@ -25,12 +25,14 @@ if (sceneEl && sceneEl.dataset.model && !reduced) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      glScene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
       renderer.domElement.className = 'cin-canvas';
       renderer.domElement.setAttribute('aria-hidden', 'true');
 
       const glScene = new THREE.Scene();
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        glScene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      } catch (e) { glScene.environment = null; }
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
       camera.position.set(0, 1.15, 5.1);
       camera.lookAt(0, 0.95, 0);
