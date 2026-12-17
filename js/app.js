@@ -338,22 +338,39 @@
     return price;
   }
 
-  let lastVals = { price: 1, deposit: 0.3, balance: 0.7 };
+  let lastPrice = 0;
   let priceRaf = 0;
 
-  function updatePriceEstimate() {
-    const price = estimatePrice();
-    const deposit = Math.round(price * 30) / 100;
-    const balance = Math.round((price - deposit) * 100) / 100;
-    const fmt = (n) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace('.', ',')} €`);
+  function updatePriceEstimate(force) {
     const pv = $('#pe-value');
     if (!pv) return;
+    const price = estimatePrice();
+    if (price === lastPrice && !force) return;
+    lastPrice = price;
+    const deposit = Math.round(price * 30) / 100;
+    const balance = Math.round((price - deposit) * 100) / 100;
     cancelAnimationFrame(priceRaf);
-    const from = { ...lastVals };
     const to = { price, deposit, balance };
+    /* Le compteur repart toujours de 1 € jusqu'au prix final */
+    const from = { price: 1, deposit: 0, balance: 0 };
     const t0 = performance.now();
-    const dur = 850;
+    const dur = 950;
     const fromWord = t('price.fromWord');
+    const fmt = (n) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2).replace('.', ',')} €`);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      pv.textContent = `${fromWord} ${fmt(price)}`;
+      if (lb) lb.textContent = pv.textContent;
+      $('#pe-deposit').textContent = fmt(deposit);
+      $('#pe-balance').textContent = fmt(balance);
+      return;
+    }
+    const lb2 = $('#lb-price');
+    [pv, lb2].forEach((el) => {
+      if (!el) return;
+      el.classList.remove('bump');
+      void el.offsetWidth;
+      el.classList.add('bump');
+    });
     function frame(now) {
       const p = Math.min(1, (now - t0) / dur);
       const e = 1 - Math.pow(1 - p, 3);
@@ -362,15 +379,27 @@
       const vb = from.balance + (to.balance - from.balance) * e;
       const txt = `${fromWord} ${fmt(Math.round(vp))}`;
       pv.textContent = txt;
-      const lb = $('#lb-price');
-      if (lb) lb.textContent = txt;
+      if (lb2) lb2.textContent = txt;
       $('#pe-deposit').textContent = fmt(vd);
       $('#pe-balance').textContent = fmt(vb);
       if (p < 1) priceRaf = requestAnimationFrame(frame);
-      else lastVals = to;
     }
     priceRaf = requestAnimationFrame(frame);
   }
+
+  /* Rejoue le compteur quand le panneau de prix devient visible */
+  (function () {
+    const peEl = $('#price-estimate');
+    if (!peEl || !('IntersectionObserver' in window)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((en) => en.isIntersecting)) {
+        io.disconnect();
+        updatePriceEstimate(true);
+      }
+    }, { threshold: 0.35 });
+    io.observe(peEl);
+  })();
 
   function renderSummary() {
     const s = $('#summary');

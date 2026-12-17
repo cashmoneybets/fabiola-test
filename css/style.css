@@ -1004,6 +1004,17 @@ img { display: block; max-width: 100%; }
   background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 2px 8px rgba(212, 175, 55, 0.3));
+  display: inline-block;
+}
+
+.pe-value.bump {
+  animation: priceBump 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.4), priceGlow 0.95s ease-out;
+}
+
+@keyframes priceGlow {
+  0% { filter: drop-shadow(0 2px 8px rgba(212, 175, 55, 0.3)); }
+  35% { filter: drop-shadow(0 0 18px rgba(255, 226, 130, 0.85)); }
+  100% { filter: drop-shadow(0 2px 8px rgba(212, 175, 55, 0.3)); }
 }
 
 .pe-rows { margin-top: 10px; display: grid; gap: 6px; }
