@@ -5,10 +5,10 @@
 
 .stage {
   position: relative;
-  height: 620vh;               /* longueur de la timeline */
+  height: 900vh;               /* longueur de la timeline */
   background: #0a0706;
 }
-@supports (height: 100svh) { .stage { height: 620svh; } }
+@supports (height: 100svh) { .stage { height: 900svh; } }
 
 .stage-pin {
   position: sticky;
@@ -73,7 +73,7 @@
   position: absolute;
   z-index: 1;
   left: 0; right: 0;
-  top: 15vh;
+  top: 21vh;
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 0.42em;
@@ -218,21 +218,11 @@
   margin: -110% 0 0 -110%;
   will-change: transform;
 }
-.st-sheen-main {
-  -webkit-mask-image: url('../images/cinematic/cake-base.webp'), url('../images/cinematic/cake-deco.webp'), url('../images/cinematic/cake-berries.webp');
-  mask-image: url('../images/cinematic/cake-base.webp'), url('../images/cinematic/cake-deco.webp'), url('../images/cinematic/cake-berries.webp');
-  -webkit-mask-size: 100% 100%, 100% 100%, 100% 100%;
-  mask-size: 100% 100%, 100% 100%, 100% 100%;
-  mix-blend-mode: soft-light;
-}
+.st-sheen-main { mix-blend-mode: soft-light; }
 .st-sheen-main i {
   background: radial-gradient(circle at 50% 50%, rgba(255, 236, 170, 1) 0%, rgba(255, 196, 90, 0.55) 9%, rgba(255, 170, 60, 0.0) 21%);
 }
-.st-sheen-deco {
-  -webkit-mask-image: url('../images/cinematic/cake-deco.webp');
-  mask-image: url('../images/cinematic/cake-deco.webp');
-  mix-blend-mode: screen;
-}
+.st-sheen-deco { mix-blend-mode: screen; }
 .st-sheen-deco i {
   background: radial-gradient(circle at 50% 50%, rgba(255, 230, 190, 0.5) 0%, rgba(255, 190, 120, 0.2) 7%, rgba(255, 190, 120, 0) 15%);
 }
@@ -328,7 +318,7 @@
 
 /* ---------- Mobile ---------- */
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
-  .st-over { top: 11vh; letter-spacing: 0.3em; font-size: 10px; }
+  .st-over { top: 17vh; letter-spacing: 0.3em; font-size: 10px; }
   .st-title { font-size: clamp(54px, 17vw, 150px); transform: translate3d(var(--dx, 0px), calc(-66% + var(--dy, 0px)), 0) scale(var(--sc, 1)); }
   .st-tag {
     left: 6vw; width: 88vw; top: 15vh;
@@ -372,4 +362,18 @@
   mix-blend-mode: overlay;
   pointer-events: none;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- chocolat qui fond (WebGL, voir js/melt.js) ---------- */
+.st-melt {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 8;
+  pointer-events: none;
+  display: none;
+}
+.st-melt.is-on { display: block; }
+.st-tag.is-left { left: 6vw; text-align: left; }
+@media (max-width: 899px), (max-aspect-ratio: 1/1) {
+  .st-tag.is-left { left: 6vw; text-align: center; }
 }
