@@ -21,8 +21,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=12">
-  <link rel="stylesheet" href="css/cinema.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/cinematic.css?v=1">
   <script>
   history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -38,47 +38,60 @@
     <button class="lang-btn" data-lang="lb" type="button">LUX</button>
   </div>
 
-  <section class="cinema" id="accueil"
-           data-img-cake="images/gallery/photo-04.jpg"
-           data-img-detail="images/gallery/photo-13.jpg"
-           data-model="models/cake-choco.glb"
-           aria-label="Fabiola Cakes — gâteaux sur mesure à Luxembourg">
-    <div class="cinema-sticky">
-      <div class="cin-bg" aria-hidden="true"></div>
-      <div class="cin-veil" aria-hidden="true"></div>
-      <div class="cin-light" aria-hidden="true"></div>
-      <div class="cin-light2" aria-hidden="true"></div>
-      <canvas class="cin-stars" aria-hidden="true"></canvas>
-      <div class="cin-choco" aria-hidden="true">
-        <svg viewBox="0 0 1440 230" preserveAspectRatio="none">
-          <path class="choco-base" d="M0,0 H1440 V50 C1420,50 1416,88 1398,88 C1380,88 1384,50 1360,50 C1336,50 1340,118 1316,118 C1292,118 1296,50 1268,50 C1244,50 1248,76 1224,76 C1200,76 1204,50 1178,50 C1152,50 1156,140 1130,140 C1104,140 1108,50 1080,50 C1056,50 1060,72 1036,72 C1012,72 1016,50 990,50 C964,50 968,105 942,105 C916,105 920,50 892,50 C868,50 872,66 848,66 C824,66 828,50 802,50 C776,50 780,128 754,128 C728,128 732,50 704,50 C680,50 684,70 660,70 C636,70 640,50 614,50 C588,50 592,112 566,112 C540,112 544,50 516,50 C492,50 496,64 472,64 C448,64 452,50 426,50 C400,50 404,134 378,134 C352,134 356,50 328,50 C304,50 308,68 284,68 C260,68 264,50 238,50 C212,50 216,98 190,98 C164,98 168,50 142,50 C118,50 122,60 98,60 C74,60 78,50 52,50 C28,50 32,80 8,80 C-4,80 0,50 0,50 Z"/>
-          <path class="choco-shine" d="M0,50 H1440" />
-          <path class="d" style="--dd:7.5s" d="M1312,100 h8 v52 q-4,14 -8,0 z"/>
-          <path class="d" style="--dd:9.5s;animation-delay:-3s" d="M1126,122 h8 v38 q-4,12 -8,0 z"/>
-          <path class="d" style="--dd:8.5s;animation-delay:-5s" d="M938,88 h8 v44 q-4,13 -8,0 z"/>
-          <path class="d" style="--dd:10s;animation-delay:-2s" d="M750,110 h8 v40 q-4,12 -8,0 z"/>
-          <path class="d" style="--dd:7s;animation-delay:-6s" d="M562,96 h8 v36 q-4,11 -8,0 z"/>
-          <path class="d" style="--dd:9s;animation-delay:-4.5s" d="M374,116 h8 v40 q-4,12 -8,0 z"/>
-          <path class="d" style="--dd:8s;animation-delay:-1.5s" d="M186,82 h8 v34 q-4,10 -8,0 z"/>
-          <circle class="drop" style="--df:9s" cx="1316" cy="168" r="4"/>
-          <circle class="drop" style="--df:11s;animation-delay:-4s" cx="754" cy="150" r="3.4"/>
-          <circle class="drop" style="--df:10s;animation-delay:-7s" cx="378" cy="172" r="3.8"/>
-        </svg>
+  <header class="stage" id="accueil" data-stage>
+    <div class="stage-pin">
+      <div class="st-bg" aria-hidden="true">
+        <div class="st-bg-a"></div><div class="st-bg-b"></div>
+        <div class="st-bokeh"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="st-spot"></div>
       </div>
-      <h1 class="cin-title"><span>FABIOLA</span><span>Cakes</span></h1>
-      <div class="cin-cake-wrap">
-        <div class="cin-cake"><img id="cin-img-cake" src="images/gallery/photo-04.jpg" alt="Layer cake signature Fabiola Cakes" fetchpriority="high"></div>
-        <div class="cin-shadow" aria-hidden="true"></div>
+      <canvas class="st-particles" aria-hidden="true"></canvas>
+
+      <p class="st-over"><span data-i18n="hero.over">Préparation de gâteaux</span> · Fabiola Lleshi</p>
+      <h1 class="st-title" aria-label="Fabiola Cakes"><span class="st-line" aria-hidden="true">FABIOLA</span><span class="st-line" aria-hidden="true">CAKES</span></h1>
+
+      <div class="st-camera" aria-hidden="true">
+        <div class="st-rig">
+          <div class="st-shadow"></div>
+          <div class="st-cake">
+            <img class="l-base" src="images/cinematic/cake-base.webp" alt="" decoding="async" fetchpriority="high">
+            <img class="l-deco" src="images/cinematic/cake-deco.webp" alt="" decoding="async">
+            <img class="l-berries" src="images/cinematic/cake-berries.webp" alt="" decoding="async">
+            <div class="st-sheen st-sheen-main"><i></i></div>
+            <div class="st-sheen st-sheen-deco"><i></i></div>
+          </div>
+        </div>
       </div>
-      <div class="cin-detail" aria-hidden="true"><img id="cin-img-detail" src="images/gallery/photo-13.jpg" alt="" loading="lazy"></div>
-      <p class="cin-phrase" data-i18n="cinema.phrase">L’art du gâteau sur mesure</p>
-      <div class="cin-ctas">
-        <a href="#configurateur" class="cin-btn cin-btn-primary" data-i18n="hero.cta1">Composer mon gâteau <span aria-hidden="true">→</span></a>
-        <a href="galerie.html" class="cin-btn cin-btn-ghost" data-i18n="hero.cta2">Voir les créations</a>
+
+      <p class="st-tag" aria-hidden="true"></p>
+      <p class="st-detail" data-i18n="scene.detail">Fruits frais, chocolat, fleurs : chaque détail compte.</p>
+
+      <div class="st-gallery" id="st-gallery"></div>
+
+      <div class="st-intro">
+        <p class="st-sub" data-i18n="hero.sub">Layer cakes sur mesure, façonnés avec amour à Luxembourg</p>
+        <div class="hero-ctas">
+          <a href="#configurateur" class="btn btn-gold" data-i18n="hero.cta1">Composer mon gâteau</a>
+          <a href="galerie.html" class="btn btn-ghost" data-i18n="hero.cta2">Voir les créations</a>
+        </div>
+        <div class="hero-badges">
+          <span data-i18n="hero.badge1">🎂 100 % sur mesure</span>
+          <span data-i18n="hero.badge2">📍 Luxembourg</span>
+          <span data-i18n="hero.badge3">💬 Commande via WhatsApp</span>
+        </div>
       </div>
-      <a href="#process" class="cin-scroll" data-i18n="an.scroll" aria-label="Scroll">Fais défiler ↓</a>
+
+      <div class="st-final">
+        <p class="st-final-kicker" data-i18n="scene.gallery">Chaque création est unique</p>
+        <div class="hero-ctas">
+          <a href="galerie.html" class="btn btn-gold" data-i18n="hero.cta2">Voir les créations</a>
+          <a href="#configurateur" class="btn btn-ghost" data-i18n="hero.cta1">Composer mon gâteau</a>
+        </div>
+      </div>
+
+      <a href="#process" class="st-scroll" aria-label="Scroll"><span data-i18n="scene.scroll">Défiler</span><i></i></a>
     </div>
-  </section>
+  </header>
 
   <main>
     <section class="section section-alt" id="process">
@@ -352,7 +365,6 @@
 
   <footer class="footer">
     <p>© <span id="year"></span> Fabiola Lleshi — <span data-i18n="footer.tag">Préparation de gâteaux · Luxembourg</span></p>
-    <p class="footer-credit">Modèle 3D : <a href="https://sketchfab.com/3d-models/cake-39305f294ada4bd69146ccd1bb5ab792" rel="noopener">Cake</a> par Akshat · <a href="http://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></p>
   </footer>
 
   <div class="lightbox" id="lightbox" hidden>
@@ -365,19 +377,11 @@
   <script src="js/data.js?v=4"></script>
   <script src="js/i18n.js?v=4"></script>
   <script src="js/app.js?v=5"></script>
-  <script src="js/cinema.js?v=5" defer></script>
-  <script src="js/choco-goo.js?v=2" defer></script>
-  <script type="module" src="js/cinema3d.js?v=12"></script>
+  <script src="js/scene.js?v=1"></script>
   <script>
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', async () => {
-      try {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs
-          .filter((r) => !r.active || !r.active.scriptURL.includes('fabiola-test'))
-          .map((r) => r.unregister()));
-      } catch (e) { /* noop */ }
-      navigator.serviceWorker.register('sw.js?v=2').catch(() => {});
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js?v=1').catch(() => {});
     });
   }
   </script>

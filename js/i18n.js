@@ -1,6 +1,5 @@
 const I18N = {
   fr: {
-  'cinema.phrase': 'L’art du gâteau sur mesure',
     'hero.over': 'Préparation de gâteaux',
     'hero.sub': 'Layer cakes sur mesure, façonnés avec amour à Luxembourg',
     'hero.cta1': 'Composer mon gâteau',
@@ -8,6 +7,10 @@ const I18N = {
     'hero.badge1': '🎂 100 % sur mesure',
     'hero.badge2': '📍 Luxembourg',
     'hero.badge3': '💬 Commande via WhatsApp',
+    'scene.tag': "L'art du gâteau sur mesure",
+    'scene.detail': 'Fruits frais, chocolat, fleurs : chaque détail compte.',
+    'scene.gallery': 'Chaque création est unique',
+    'scene.scroll': 'Défiler',
     'gallery.kicker': 'Galerie',
     'gallery.title': 'Mes créations',
     'gallery.desc': "Chaque gâteau est unique. Touchez une photo pour la découvrir, puis composez le vôtre.",
@@ -145,7 +148,6 @@ const I18N = {
     'footer.tag': 'Préparation de gâteaux · Luxembourg'
   },
   en: {
-  'cinema.phrase': 'The art of the bespoke cake',
     'hero.over': 'Cake designer',
     'hero.sub': 'Bespoke layer cakes, crafted with love in Luxembourg',
     'hero.cta1': 'Build my cake',
@@ -153,6 +155,10 @@ const I18N = {
     'hero.badge1': '🎂 100% custom',
     'hero.badge2': '📍 Luxembourg',
     'hero.badge3': '💬 Order via WhatsApp',
+    'scene.tag': 'The art of the bespoke cake',
+    'scene.detail': 'Fresh fruit, chocolate, flowers: every detail counts.',
+    'scene.gallery': 'Every creation is unique',
+    'scene.scroll': 'Scroll',
     'gallery.kicker': 'Gallery',
     'gallery.title': 'My creations',
     'gallery.desc': 'Every cake is unique. Tap a photo to discover it, then build yours.',
@@ -290,7 +296,6 @@ const I18N = {
     'footer.tag': 'Cake designer · Luxembourg'
   },
   de: {
-  'cinema.phrase': 'Die Kunst der individuellen Torte',
     'hero.over': 'Tortenatelier',
     'hero.sub': 'Maßgeschneiderte Layer Cakes, mit Liebe gebacken in Luxemburg',
     'hero.cta1': 'Meinen Kuchen zusammenstellen',
@@ -298,6 +303,10 @@ const I18N = {
     'hero.badge1': '🎂 100 % nach Maß',
     'hero.badge2': '📍 Luxemburg',
     'hero.badge3': '💬 Bestellung über WhatsApp',
+    'scene.tag': 'Die Kunst der Torte nach Maß',
+    'scene.detail': 'Frische Früchte, Schokolade, Blüten: jedes Detail zählt.',
+    'scene.gallery': 'Jede Kreation ist einzigartig',
+    'scene.scroll': 'Scrollen',
     'gallery.kicker': 'Galerie',
     'gallery.title': 'Meine Kreationen',
     'gallery.desc': 'Jeder Kuchen ist einzigartig. Tippe auf ein Foto, um es zu entdecken, und stelle dann deinen zusammen.',
@@ -435,7 +444,6 @@ const I18N = {
     'footer.tag': 'Tortenatelier · Luxemburg'
   },
   lb: {
-  'cinema.phrase': 'D’Konscht vum individuelle Kuch',
     'hero.over': 'Kuchendesign',
     'hero.sub': 'Layer Cakes no Mooss, mat Léift zu Lëtzebuerg gebak',
     'hero.cta1': 'Mäi Kuch zesummenstellen',
@@ -443,6 +451,10 @@ const I18N = {
     'hero.badge1': '🎂 100 % no Mooss',
     'hero.badge2': '📍 Lëtzebuerg',
     'hero.badge3': '💬 Bestellung iwwer WhatsApp',
+    'scene.tag': "D'Konscht vum Kuch no Mooss",
+    'scene.detail': 'Frësch Uebst, Schockela, Blummen: all Detail zielt.',
+    'scene.gallery': 'All Kreatioun ass eenzegaarteg',
+    'scene.scroll': 'Scrollen',
     'gallery.kicker': 'Galerie',
     'gallery.title': 'Meng Kreatiounen',
     'gallery.desc': 'Jiddereen Kuch ass eenzegaarteg. Klick op e Bild fir et z’entdecken, a stells duerno däin zesummen.',
