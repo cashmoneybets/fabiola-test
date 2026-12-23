@@ -1068,6 +1068,26 @@
     recordBooking();
   });
 
+  (function initSideNav() {
+    const nav = $('#side-nav');
+    if (!nav || !('IntersectionObserver' in window)) return;
+    const links = $$('#side-nav a');
+    const byId = {};
+    links.forEach((a) => { byId[a.getAttribute('href').slice(1)] = a; });
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        links.forEach((a) => a.classList.remove('active'));
+        const a = byId[en.target.id];
+        if (a) a.classList.add('active');
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    Object.keys(byId).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+  })();
+
   $('#year').textContent = new Date().getFullYear();
 
   applyLang();
