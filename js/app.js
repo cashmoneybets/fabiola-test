@@ -338,15 +338,12 @@
     return t('flavor.' + id);
   }
 
-  const TIER_PRICES = { 1: 55, 2: 130, 3: 200 };
-  const TIER_PARTS = { 1: 12, 2: 38, 3: 55 };
+  const PRICE_PER_SLICE = 6.5;
+  const TIER_MIN_PARTS = { 1: 10, 2: 35, 3: 60 };
 
   function estimatePrice() {
-    let price = TIER_PRICES[state.tiers] || 55;
-    const parts = parseInt($('#f-servings') && $('#f-servings').value, 10);
-    if (parts && parts > (TIER_PARTS[state.tiers] || 12)) {
-      price = Math.max(price, Math.ceil((parts * 2.4) / 5) * 5);
-    }
+    const parts = parseInt($('#f-servings') && $('#f-servings').value, 10) || TIER_MIN_PARTS[state.tiers] || 10;
+    let price = Math.ceil((parts * PRICE_PER_SLICE) / 5) * 5;
     if (state.extra) price += 10;
     return price;
   }
