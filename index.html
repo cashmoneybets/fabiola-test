@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=45">
+  <link rel="stylesheet" href="css/style.css?v=11">
   <script>
   history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -31,12 +31,12 @@
 <body>
 
   <nav class="side-nav" id="side-nav" aria-label="Navigation">
-    <a href="#accueil" data-i18n="nav.home">Accueil</a>
-    <a href="#process" data-i18n="process.kicker">Savoir-faire</a>
-    <a href="#tarifs" data-i18n="price.kicker">Tarifs</a>
-    <a href="#infos" data-i18n="infos.kicker">Infos pratiques</a>
-    <a href="#configurateur" data-i18n="config.kicker">Commander</a>
-    <a href="#contact" data-i18n="contact.kicker">Contact</a>
+    <a href="#accueil"><span class="sn-label" data-i18n="nav.home">Accueil</span></a>
+    <a href="#process"><span class="sn-label" data-i18n="process.kicker">Savoir-faire</span></a>
+    <a href="#tarifs"><span class="sn-label" data-i18n="price.kicker">Tarifs</span></a>
+    <a href="#infos"><span class="sn-label" data-i18n="infos.kicker">Infos pratiques</span></a>
+    <a href="#configurateur"><span class="sn-label" data-i18n="config.kicker">Commander</span></a>
+    <a href="#contact"><span class="sn-label" data-i18n="contact.kicker">Contact</span></a>
   </nav>
 
   <div class="lang-switch" role="group" aria-label="Language">
@@ -411,13 +411,13 @@
     <button class="lb-nav lb-next" id="lb-next" aria-label="Suivant">›</button>
   </div>
 
-  <script src="js/data.js?v=43"></script>
-  <script src="js/i18n.js?v=45"></script>
-  <script src="js/app.js?v=47"></script>
+  <script src="js/data.js?v=5"></script>
+  <script src="js/i18n.js?v=8"></script>
+  <script src="js/app.js?v=10"></script>
   <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=43').catch(() => {});
+      navigator.serviceWorker.register('sw.js?v=2').catch(() => {});
     });
   }
   </script>

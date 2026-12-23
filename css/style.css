@@ -1454,24 +1454,6 @@ a.pay-method:hover { transform: translateY(-2px); border-color: var(--gold); }
 .back-home:hover { color: var(--gold); border-color: var(--gold); }
 
 
-/* ===== Configurateur mobile : apercu colle en haut ===== */
-@media (max-width: 1023.5px) {
-  .config-card { display: flex; flex-direction: column; }
-  .config-progress { order: 0; }
-  .config-livebar { order: 1; }
-  .live-panel {
-    order: 2;
-    position: sticky;
-    top: 46px;
-    z-index: 25;
-    margin-top: 10px;
-    padding: 10px 12px 12px;
-  }
-  .live-panel h4, .lp-model, .pe-rows, .pe-note { display: none; }
-  .cake-preview { transform: scale(0.72); transform-origin: top center; margin-bottom: -22px; }
-  .config-step { order: 3; }
-}
-
 /* ===== Panneau live façon muse ===== */
 .live-panel{position:relative;margin-top:26px;background:linear-gradient(175deg,#1d160d,#100c07);border:1px solid rgba(212,175,55,.28);border-radius:28px;padding:24px 18px 20px;text-align:center;overflow:hidden}
 .live-panel::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 75% 46% at 50% 30%,rgba(232,185,31,.16),transparent 70%);pointer-events:none}
@@ -1547,54 +1529,103 @@ a.pay-method:hover { transform: translateY(-2px); border-color: var(--gold); }
 .date-slots{display:block;margin-top:4px;font-size:.82rem;line-height:1.45;color:var(--gold)}
 .btn-gold.disabled{opacity:.45;pointer-events:none;filter:grayscale(.4)}
 
-/* ===== Navigation laterale droite ===== */
+/* ===== Navigation laterale gauche ===== */
 .side-nav {
   position: fixed;
-  right: 14px;
+  left: 20px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 70;
   display: none;
   flex-direction: column;
-  gap: 9px;
-  align-items: flex-end;
+  gap: 18px;
+  align-items: flex-start;
 }
 
 @media (min-width: 1200px) { .side-nav { display: flex; } }
 
-.side-nav a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 0;
-  color: var(--muted);
-  font: 600 10.5px/1 var(--sans);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: color 0.2s;
+.side-nav::before {
+  content: '';
+  position: absolute;
+  left: 4.5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: rgba(212, 175, 55, 0.22);
 }
 
-.side-nav a::after {
+.side-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font: 600 10.5px/1 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.25s;
+}
+
+.sn-label {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: rgba(11, 11, 13, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.side-nav a:hover .sn-label,
+.side-nav a.active .sn-label,
+.side-nav a:focus-visible .sn-label { opacity: 1; transform: translateX(0); }
+
+.side-nav a::before {
   content: '';
   flex: 0 0 auto;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  border: 1px solid var(--gold);
-  background: transparent;
-  transition: background 0.2s, box-shadow 0.2s;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  background: #0b0b0d;
+  transition: background 0.25s, box-shadow 0.25s, transform 0.25s, border-color 0.25s;
 }
+
+.side-nav a:hover::before { border-color: var(--gold); transform: scale(1.2); }
 
 .side-nav a:hover { color: var(--gold); }
 
 .side-nav a.active { color: var(--gold); }
 
-.side-nav a.active::after {
+.side-nav a.active::before {
   background: var(--gold);
-  box-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.9);
+  transform: scale(1.25);
+}
+
+/* ===== Configurateur mobile : apercu colle en haut ===== */
+@media (max-width: 1023.5px) {
+  .config-card { display: flex; flex-direction: column; }
+  .config-progress { order: 0; }
+  .config-livebar { order: 1; }
+  .live-panel {
+    order: 2;
+    position: sticky;
+    top: 46px;
+    z-index: 25;
+    margin-top: 10px;
+    padding: 10px 12px 12px;
+  }
+  .live-panel h4, .lp-model, .pe-rows, .pe-note { display: none; }
+  .cake-preview { transform: scale(0.72); transform-origin: top center; margin-bottom: -22px; }
+  .config-step { order: 3; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .side-nav a, .side-nav a::after { transition: none; }
+  .side-nav a, .side-nav a::before, .sn-label { transition: none; }
 }
