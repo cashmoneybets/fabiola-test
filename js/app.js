@@ -6,9 +6,6 @@
   const W3F_ACCESS_KEY = '45e8e8fc-4ce6-40ca-b967-e4027205f177';
   const BOOKINGS_API = 'https://script.google.com/macros/s/AKfycbznK7nvTDk85EkpDA-oRDd0CYFTehr0gpuwzKkrZGsyvLkho4a9-uUdY_sy5rQi68ji/exec';
   const MAX_CAKES_PER_DATE = 2;
-  const LEAD_DAYS_SINGLE = 6;
-  const LEAD_DAYS_TIERS = 15;
-  const CLOSED_WEEKDAYS = [0];
   const state = {
     lang: localStorage.getItem('lang') || 'fr',
     model: null,
@@ -128,8 +125,6 @@
       renderFlavorRows();
       renderSummary();
       updateWaLink();
-      updateDateMin();
-      validateDate(false);
     });
     renderPreview();
   }
@@ -1101,7 +1096,6 @@
   })();
 
   (function initBookings() {
-    updateDateMin();
     const dateEl = $('#f-date');
     if (dateEl) dateEl.addEventListener('change', onDateChange);
     checkDateFull();
@@ -1135,29 +1129,10 @@
     }
   }
 
-  function minDateStr() {
-    const days = state.tiers >= 2 ? LEAD_DAYS_TIERS : LEAD_DAYS_SINGLE;
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    const pad = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  }
-
   function fmtDateLong(iso) {
     try {
       return new Date(iso + 'T12:00:00').toLocaleDateString(state.lang, { day: 'numeric', month: 'long' });
     } catch (err) { return iso; }
-  }
-
-  function weekdayName(iso) {
-    try {
-      return new Date(iso + 'T12:00:00').toLocaleDateString(state.lang, { weekday: 'long' });
-    } catch (err) { return iso; }
-  }
-
-  function updateDateMin() {
-    const el = $('#f-date');
-    if (el) el.min = minDateStr();
   }
 
   function fullDatesList() {
@@ -1187,20 +1162,8 @@
       }
       return true;
     }
-    const min = minDateStr();
-    if (v < min) {
-      if (clearInvalid) el.value = '';
-      warn.textContent = t('config.dateTooSoon').replace('{min}', fmtDateLong(min));
-      warn.hidden = false;
-      return false;
-    }
-    if (CLOSED_WEEKDAYS.includes(new Date(v + 'T12:00:00').getDay())) {
-      if (clearInvalid) el.value = '';
-      warn.textContent = t('config.dateClosed').replace('{day}', weekdayName(v));
-      warn.hidden = false;
-      return false;
-    }
     if (isDateFull(v)) {
+      if (clearInvalid) el.value = '';
       warn.textContent = t('config.dateFull');
       warn.hidden = false;
       return false;
