@@ -639,6 +639,26 @@ img { display: block; max-width: 100%; }
   animation: tierDrop 0.65s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
+.pv-tier { cursor: pointer; }
+.pv-tier:hover, .pv-tier:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.tier-flavor-picker {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(11, 11, 13, 0.6);
+}
+
+.tier-flavor-title {
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--gold-2);
+  text-align: center;
+}
+
+.tier-flavor-picker .flavor-chips { justify-content: center; }
+
 .pv-tier + .pv-tier {
   margin-top: -7px;
 }
@@ -696,6 +716,17 @@ img { display: block; max-width: 100%; }
   height: 11px;
   border-radius: 50%;
 }
+
+.pv-flavors i.pv-emoji {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.25s;
+}
+
+.pv-flavors span:hover .pv-emoji { transform: scale(1.25) rotate(6deg); }
 
 .cake-preview.building .pv-tier:first-of-type { margin-top: 0; }
 
@@ -791,19 +822,23 @@ img { display: block; max-width: 100%; }
 
 .flavor-chip .f-dot { width: 11px; height: 11px; border-radius: 50%; }
 
-.flavor-chip .f-thumb {
+.flavor-chip .f-emoji {
   width: 38px;
   height: 38px;
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: 1;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
   transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4), filter 0.25s ease;
   flex-shrink: 0;
 }
 
-.flavor-chip:hover .f-thumb,
-.flavor-chip.active .f-thumb { transform: scale(1.15); }
+.flavor-chip:hover .f-emoji,
+.flavor-chip.active .f-emoji { transform: scale(1.2) rotate(-6deg); }
 
-.flavor-chip.active .f-thumb {
+.flavor-chip.active .f-emoji {
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 6px rgba(212, 175, 55, 0.65));
 }
 
